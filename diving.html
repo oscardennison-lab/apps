@@ -124,12 +124,22 @@ svg text{fill:var(--muted);font-size:10px}
 <script>
 /* ---------- Storage ---------- */
 const KEY='dive-app-v1';
-const DEFAULT={profile:{units:'metric',bodyKg:82,suit:'5full',tank:'al80',water:'salt',bcd:'back',priorDives:23,cert:'Open Water (1986)',home:'Kaikoura, NZ'},dives:[],learned:{},quizBest:null};
+const DEFAULT={profile:{units:'metric',bodyKg:82,suit:'5full',tank:'al80',water:'salt',bcd:'back',priorDives:20,cert:'PADI Open Water (Oct 1988)',home:'Kaikoura, NZ'},dives:[],learned:{},quizBest:null};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 if(!S)S=JSON.parse(JSON.stringify(DEFAULT));
 S.profile=Object.assign({},DEFAULT.profile,S.profile||{});
 S.dives=S.dives||[];S.learned=S.learned||{};
+// Dives from Oscar's PADI app logbook, added once
+const SEED=[
+ {id:'p2022kr',site:'Kaikoura Refresher',location:'Kaikoura, NZ',date:'2022-01-10',duration:20,maxDepth:4,water:'salt',notes:'Refresher dive (from PADI logbook)'},
+ {id:'p2025en1',site:'South Point, Matinloc',location:'El Nido, Palawan',date:'2025-05-13',time:'09:00',duration:26,maxDepth:17,water:'salt',suit:'skin',notes:'From PADI logbook'},
+ {id:'p2025en2',site:'Paradise Reef (concrete reef balls)',location:'El Nido, Palawan',date:'2025-05-13',time:'11:00',duration:25,maxDepth:10,water:'salt',suit:'skin',notes:'From PADI logbook'},
+ {id:'p2025en3',site:'Entalula',location:'El Nido, Palawan',date:'2025-05-13',time:'14:00',duration:25,maxDepth:12,water:'salt',suit:'skin',notes:'From PADI logbook'},
+ {id:'p2026bw',site:'Back in the water',location:'Kaikoura, NZ',date:'2026-02-02',duration:40,maxDepth:17.37,water:'salt',notes:'From PADI logbook'}];
+S.seeded=S.seeded||[];
+SEED.forEach(d=>{if(!S.seeded.includes(d.id)){if(!S.dives.some(x=>x.id===d.id))S.dives.push(Object.assign({tank:'al80'},d));S.seeded.push(d.id)}});
+save();
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 
 /* ---------- Units ---------- */
