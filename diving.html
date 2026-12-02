@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dive">
+<meta name="theme-color" content="#07141f">
+<title>Dive Log</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#07141f;--surface:#0e2233;--surface2:#143047;--border:#1f3f58;
+  --text:#e6f1f8;--muted:#8aa6ba;--accent:#3fc1d9;--accent-dim:rgba(63,193,217,.14);
+  --good:#4fd18b;--good-dim:rgba(79,209,139,.14);--warn:#f2b84b;--warn-dim:rgba(242,184,75,.14);
+  --bad:#f2716b;--bad-dim:rgba(242,113,107,.14);--radius:16px;
+  --safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px);
+}
+html,body{height:100%;background:var(--bg)}
+body{font-family:-apple-system,BlinkMacSystemFont,'SF Pro Text','Segoe UI',Roboto,sans-serif;color:var(--text);font-size:16px;line-height:1.5}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+header{padding:calc(var(--safe-top) + 14px) 16px 10px;flex-shrink:0}
+header h1{font-size:22px;font-weight:700;letter-spacing:-.02em}
+header p{font-size:13px;color:var(--muted)}
+main{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 24px}
+nav{display:flex;border-top:1px solid var(--border);background:var(--bg);padding-bottom:var(--safe-bot);flex-shrink:0}
+nav button{flex:1;background:none;border:none;color:var(--muted);font:inherit;font-size:11px;padding:8px 0 10px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+nav button .i{font-size:21px;line-height:1.2}
+nav button.active{color:var(--accent)}
+.tab{display:none}.tab.active{display:block}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px;margin-bottom:12px}
+.card h2{font-size:17px;margin-bottom:6px}
+.card h3{font-size:15px;margin:12px 0 4px}
+.card p,.card li{font-size:15px;color:#cfe0eb}
+.card ul,.card ol{padding-left:20px;margin:6px 0}
+.card li{margin:4px 0}
+.muted{color:var(--muted);font-size:13px}
+.sec-title{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:18px 2px 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--accent);color:#04202a;border:none;border-radius:12px;padding:12px 16px;font:inherit;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--surface2);color:var(--text)}
+.btn.small{padding:7px 12px;font-size:14px;border-radius:10px}
+.btn.block{width:100%}
+.btn.danger{background:var(--bad-dim);color:var(--bad)}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.grow{flex:1}
+/* Learn */
+.topic{display:flex;align-items:center;gap:12px;cursor:pointer}
+.topic .ico{font-size:24px;width:36px;text-align:center}
+.topic .t{font-weight:600}
+.topic .s{font-size:13px;color:var(--muted)}
+.tick{width:24px;height:24px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:14px}
+.tick.on{background:var(--good);border-color:var(--good);color:#04202a}
+.progress{height:6px;background:var(--surface2);border-radius:6px;overflow:hidden;margin:8px 0 4px}
+.progress div{height:100%;background:var(--accent);transition:width .3s}
+.idea{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:12px 0}
+.idea b{display:block;color:var(--text);font-size:15px}
+.note{background:var(--warn-dim);border-radius:12px;padding:10px 12px;font-size:14px;color:#f6dca6;margin-top:10px}
+.tipbox{background:var(--accent-dim);border-radius:12px;padding:10px 12px;font-size:14px;color:#bfeaf2;margin-top:10px}
+.back{background:none;border:none;color:var(--accent);font:inherit;font-size:15px;padding:4px 0 10px;cursor:pointer}
+/* quiz */
+.opt{display:block;width:100%;text-align:left;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px;margin:8px 0;font:inherit;font-size:15px;cursor:pointer}
+.opt.right{background:var(--good-dim);border-color:var(--good)}
+.opt.wrong{background:var(--bad-dim);border-color:var(--bad)}
+/* Log */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:10px;text-align:center}
+.stat .v{font-size:20px;font-weight:700}
+.stat .l{font-size:11px;color:var(--muted)}
+.dive{cursor:pointer}
+.dive .top{display:flex;justify-content:space-between;gap:8px}
+.dive .num{color:var(--muted);font-size:13px}
+.dive .site{font-weight:600}
+.dive .meta{font-size:13px;color:var(--muted);margin-top:2px}
+.chip{display:inline-block;font-size:12px;padding:2px 8px;border-radius:20px;margin:6px 4px 0 0;background:var(--surface2);color:var(--muted)}
+.chip.good{background:var(--good-dim);color:var(--good)}
+.chip.warn{background:var(--warn-dim);color:var(--warn)}
+.chip.bad{background:var(--bad-dim);color:var(--bad)}
+/* forms */
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;z-index:20}
+.sheet.open{display:block}
+.sheet .panel{position:absolute;left:0;right:0;bottom:0;max-height:92dvh;overflow-y:auto;background:var(--bg);border-top:1px solid var(--border);border-radius:20px 20px 0 0;padding:16px 16px calc(var(--safe-bot) + 20px)}
+.sheet h2{font-size:19px;margin-bottom:10px}
+label{display:block;font-size:13px;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:10px;font:inherit;font-size:16px}
+textarea{min-height:70px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{flex:1;min-width:80px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:10px;padding:9px 6px;font:inherit;font-size:14px;cursor:pointer}
+.seg button.on{background:var(--accent-dim);border-color:var(--accent);color:var(--accent)}
+/* weight */
+.big{font-size:40px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.big small{font-size:18px;color:var(--muted);font-weight:600}
+.wrow{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);font-size:15px}
+.wrow:last-child{border-bottom:none}
+svg text{fill:var(--muted);font-size:10px}
+.empty{text-align:center;color:var(--muted);padding:24px 8px;font-size:15px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1 id="hTitle">Refresher</h1>
+    <p id="hSub">Short lessons, one idea at a time</p>
+  </header>
+  <main>
+    <section class="tab active" id="tab-learn"></section>
+    <section class="tab" id="tab-log"></section>
+    <section class="tab" id="tab-weight"></section>
+    <section class="tab" id="tab-me"></section>
+  </main>
+  <nav>
+    <button data-tab="learn" class="active"><span class="i">📘</span>Refresher</button>
+    <button data-tab="log"><span class="i">🤿</span>Log</button>
+    <button data-tab="weight"><span class="i">⚖️</span>Weight</button>
+    <button data-tab="me"><span class="i">⚙️</span>Setup</button>
+  </nav>
+</div>
+
+<div class="sheet" id="sheet"><div class="panel" id="sheetPanel"></div></div>
+
+<script>
+/* ---------- Storage ---------- */
+const KEY='dive-app-v1';
+const DEFAULT={profile:{units:'metric',bodyKg:82,suit:'7full',tank:'al80',water:'salt',bcd:'back',priorDives:23,cert:'Open Water (1986)',home:'Kaikoura, NZ'},dives:[],learned:{},quizBest:null};
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
+if(!S)S=JSON.parse(JSON.stringify(DEFAULT));
+S.profile=Object.assign({},DEFAULT.profile,S.profile||{});
+S.dives=S.dives||[];S.learned=S.learned||{};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+
+/* ---------- Units ---------- */
+const imp=()=>S.profile.units==='imperial';
+const KG_LB=2.20462,M_FT=3.28084,BAR_PSI=14.5038;
+const wDisp=kg=>kg===''||kg==null||isNaN(kg)?'–':(imp()?round(kg*KG_LB,1):round(kg,1));
+const wUnit=()=>imp()?'lb':'kg';
+const dDisp=m=>m===''||m==null?'–':(imp()?Math.round(m*M_FT):round(m,1));
+const dUnit=()=>imp()?'ft':'m';
+const pDisp=b=>b===''||b==null?'–':(imp()?Math.round(b*BAR_PSI):Math.round(b));
+const pUnit=()=>imp()?'psi':'bar';
+const tDisp=c=>c===''||c==null?'–':(imp()?Math.round(c*9/5+32):round(c,1));
+const tUnit=()=>imp()?'°F':'°C';
+const toKg=v=>v===''?'':(imp()?+v/KG_LB:+v);
+const toM=v=>v===''?'':(imp()?+v/M_FT:+v);
+const toBar=v=>v===''?'':(imp()?+v/BAR_PSI:+v);
+const toC=v=>v===''?'':(imp()?(+v-32)*5/9:+v);
+function round(n,d){const p=Math.pow(10,d);return Math.round(n*p)/p}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const SUITS={skin:'Rash guard / swimsuit',shorty:'3mm shorty','3full':'3mm full wetsuit','5full':'5mm full wetsuit','7full':'7mm wetsuit','semidry':'7mm semi-dry + hood'};
+const SUIT_PCT={skin:.02,shorty:.04,'3full':.05,'5full':.08,'7full':.10,semidry:.11};
+const TANKS={al80:'Aluminium 80',steel12:'Steel 12 L',steel15:'Steel 15 L'};
+const TANK_L={al80:11.1,steel12:12,steel15:15};
+const TANK_ADJ={al80:1,steel12:-1,steel15:-1.5};
+const WATER={salt:'Sea',fresh:'Fresh water'};
+const BUOY={heavy:['Too heavy','bad'],slheavy:['A bit heavy','warn'],right:['Just right','good'],sllight:['A bit light','warn'],light:['Too light','bad']};
+const BUOY_ADJ={heavy:-1,slheavy:-.5,right:0,sllight:.5,light:1};
+
+/* ---------- Refresher content ---------- */
+const TOPICS=[
+{id:'breath',ico:'🫁',t:'Breathing',s:'Slow, deep, never hold it',ideas:[
+ ['The golden rule','Never hold your breath on scuba. If you rise even a little with air held in, the air in your lungs expands and can injure them. Breathe all the time, even when you are busy.'],
+ ['Slow and deep','Breathe in slowly for about 4 seconds, then out slowly for about 4 to 6 seconds. A long, relaxed exhale is the key. It calms you down and uses less air.'],
+ ['Breathe out fully','Many returning divers take short, shallow breaths. That leaves stale air in the lungs and makes you feel out of breath. Breathe all the way out before you breathe in again.'],
+ ['Your lungs are a fine buoyancy control','A big breath in makes you rise a little. A long breath out makes you sink a little. Use this for small changes, and the BCD only for big ones.'],
+ ['Move slowly','Every fast movement makes you breathe harder. Kick slowly, keep your hands still, and let the water do the work. Calm body, calm breathing.'],
+ ['If you feel out of breath','Stop all movement. Hold onto something safe or hover. Breathe out slowly and fully a few times until it settles. Signal your buddy if it does not.']],
+ tip:'Practise at home: 4 seconds in, 6 seconds out, for two minutes. It is the same rhythm you want under water.'},
+{id:'buoy',ico:'🎈',t:'Buoyancy',s:'Float, sink, or hover',ideas:[
+ ['Three states','Positive means you float up. Negative means you sink. Neutral means you hover, neither rising nor sinking. Good divers spend almost the whole dive neutral.'],
+ ['Weight first, BCD second','Most buoyancy problems start with the wrong weight. Too much lead means lots of air in the BCD, and you feel like a balloon going up and down. Get the weight right first (see the Weight tab).'],
+ ['Small puffs, then wait','Add or dump air in short puffs, then wait 3 or 4 breaths to see what happens. The change is slow. Most people over-correct because they do not wait.'],
+ ['Depth changes buoyancy','Going deeper squeezes the air in your BCD and wetsuit, so you get heavier. Coming up makes the air expand, so you get lighter. That is why you add a little air as you go down and let air out as you come up.'],
+ ['The fin pivot','Lie flat on the bottom (sand only), BCD nearly empty. Breathe in slowly and your head should rise, pivoting on your fin tips. Breathe out and you sink back. This shows you how much your lungs alone can do.'],
+ ['Trim: stay flat','Try to lie flat, like you are lying on a bed. If your feet sink, a little weight moved higher, or trim weights on the tank, can help.']],
+ tip:'A Peak Performance Buoyancy course with an instructor is the fastest way to fix buoyancy. It is usually just 2 dives and fits well with your January dives.'},
+{id:'cold',ico:'🥶',t:'Cold water (Kaikoura)',s:'Staying warm and calm',ideas:[
+ ['Cold makes you breathe harder','Cold water makes you breathe faster and use more air. Expect your air to run out sooner than in the tropics, and check your gauge more often.'],
+ ['Thicker suit, more lead','A 7mm suit floats a lot, so you need much more weight than in the Philippines. Expect roughly double. Log it so you can switch between cold and warm setups.'],
+ ['The suit gets thinner as you go down','Water pressure squashes the bubbles in neoprene, so you get heavier as you descend and lighter as you come up. Be ready to dump air from your BCD on the way up.'],
+ ['Hood and gloves','A hood keeps a lot of heat in. Put it on before your mask, and let a little water in at the neck so it seals well.'],
+ ['Ease into it','The first breaths in cold water can make you gasp. Float at the surface, put your face in, and breathe slowly for a minute before you descend.'],
+ ['Get out before you are cold','Shivering means it is time to end the dive. Being cold also raises the risk of decompression sickness.']],
+ tip:'Kaikoura dive shops know local conditions well. A guided first dive there is a good way to check your weight and settle your breathing.'},
+{id:'check',ico:'✅',t:'Pre-dive buddy check',s:'BWRAF: Begin With Review And Friend',ideas:[
+ ['B: BCD','Inflate and deflate it. Check the inflator button and dump valves work.'],
+ ['W: Weights','Are they on? Is the weight belt or the pockets secure, and can you both release them?'],
+ ['R: Releases','Check all buckles and straps are done up, and know how your buddy\'s gear comes off.'],
+ ['A: Air','Is the tank turned fully on? Check the gauge reads full. Take 3 breaths from your regulator while watching the needle. It should not drop. Breathe from your alternate air source too.'],
+ ['F: Final OK','Mask, fins, computer on. Agree the plan: max depth, time, turn pressure, and what to do if you get separated (search for 1 minute, then go up).']],
+ tip:'Memory trick: "Begin With Review And Friend". Do it every dive, even with a guide.'},
+{id:'equal',ico:'👂',t:'Equalising',s:'Early and often',ideas:[
+ ['Start before you go down','Do one gentle equalise at the surface, then every metre or so on the way down. Do not wait until it hurts.'],
+ ['How to do it','Pinch your nose and gently blow against it. Or swallow and wiggle your jaw. Gentle is the word. Never blow hard.'],
+ ['If it will not clear','Stop. Go up a metre or two until the pressure eases, then try again. Never force it, and never dive if you have a cold or blocked nose.'],
+ ['Your mask too','Breathe out a little through your nose into the mask as you descend. This stops mask squeeze around your eyes.']]},
+{id:'ascent',ico:'⬆️',t:'Ascent and safety stop',s:'Slow, then pause at 5 m',ideas:[
+ ['Go up slowly','No faster than 9 metres (30 ft) a minute. Your dive computer will beep if you are too fast. Slower than your smallest bubbles is a good guide.'],
+ ['Safety stop','Stop at 5 metres (15 ft) for 3 minutes on every dive. This is where good buoyancy matters most, because it is easy to float up at the end of a dive.'],
+ ['Dump air as you rise','The air in your BCD expands as you go up. Hold the deflator up and let air out little by little, before you start to rise fast.'],
+ ['At the surface','Inflate the BCD as soon as you reach the surface so you float easily. Keep your regulator or snorkel in until you are comfortable.']],
+ tip:'If you keep floating up at the safety stop, you are probably a little underweighted. Note it in your log, it is the best clue for your weight.'},
+{id:'air',ico:'🧭',t:'Air management',s:'Check your gauge often',ideas:[
+ ['Look often','Check your air every few minutes, and tell your buddy when they ask. Running low should never be a surprise.'],
+ ['Turn pressure','Agree a point to turn back, often half your air or when you reach 100 to 120 bar (about 1500 psi). The guide will usually tell you.'],
+ ['Reserve','Be back at the surface with at least 50 bar (about 700 psi) in the tank. That is your safety reserve.'],
+ ['Breathing affects air','Calm, slow breathing makes your air last much longer. The Log tab works out your air use per minute, so you can watch it improve.']]},
+{id:'ooa',ico:'🆘',t:'Out of air and problems',s:'What to do',ideas:[
+ ['Signal','Out of air: hand across your throat. Then the "share air" signal: point at your buddy\'s alternate regulator.'],
+ ['Take your buddy\'s spare','Your buddy\'s yellow alternate regulator is the first choice. Breathe slowly, hold onto each other, and go up together slowly.'],
+ ['Emergency swimming ascent','If you are shallow (under about 9 m) and your buddy is far away, swim up slowly while breathing out the whole way, saying a long "ahhh". Never hold your breath.'],
+ ['Lost your regulator','Sweep your right arm from your hip in a big arc to find the hose. Put it in, blow out (or press purge) to clear it, then breathe carefully.'],
+ ['Mask full of water','Hold the top of the mask, look up a little, and breathe out through your nose. The water is pushed out the bottom. Practise this in shallow water.']],
+ tip:'These are the skills a refresher course practises. If any feel rusty, ask the dive shop for a quick pool session before your first dive.'},
+{id:'body',ico:'⚠️',t:'Depth and your body',s:'Limits, narcosis, decompression',ideas:[
+ ['Your depth limit','Open Water divers are trained to 18 metres (60 ft). Stay within that unless you do an Advanced course.'],
+ ['Nitrogen narcosis','From about 30 m, nitrogen can make you feel drunk or slow. If you feel odd, go up a few metres and it goes away.'],
+ ['Decompression sickness (the bends)','Caused by going up too fast or staying too long. Signs include pain in joints, tingling, numbness, unusual tiredness, or a rash, usually within hours of a dive. Tell someone and get oxygen and medical help. Do not wait to see if it goes away.'],
+ ['Follow your computer','Stay well within the no-stop time your dive computer shows. Do not push it to the limit.'],
+ ['Flying after diving','Wait at least 12 hours after a single dive, and at least 18 hours after several dives or several days of diving. 24 hours is safer still.'],
+ ['Stay well','Drink plenty of water, avoid alcohol before diving, and do not dive if you feel unwell, very tired, or hungover.']],
+ tip:'Dive insurance (for example DAN) is worth having for trips to the Philippines and Malaysia, as treatment for the bends can be very costly.'},
+{id:'signals',ico:'👌',t:'Hand signals',s:'The ones you will use',ideas:[
+ ['OK?','Thumb and finger in a circle. Ask and answer it often. At the surface, a hand on top of your head means OK.'],
+ ['Problem','Flat hand, rocking side to side, then point to the problem (for example your ear).'],
+ ['Up and down','Thumb up means go up, end the dive. Thumb down means go down. Thumbs up is not "good" under water.'],
+ ['Air check','Two fingers tap your palm, or show your gauge. Fist on chest means low on air. Hand across the throat means out of air.'],
+ ['Stop / hold','Flat hand held up, like a stop sign.'],
+ ['Look','Two fingers to your eyes, then point at what to look at.']]}
+];
+
+const QUIZ=[
+['What is the most important rule of scuba?',['Always dive with a camera','Never hold your breath','Always touch the bottom','Breathe fast to stay warm'],1,'Holding your breath while rising can injure your lungs.'],
+['How fast should you ascend at most?',['18 m (60 ft) a minute','9 m (30 ft) a minute','30 m (100 ft) a minute','As fast as you like'],1,'9 m a minute, with a 3 minute stop at 5 m.'],
+['Where and how long is the safety stop?',['3 min at 5 m (15 ft)','1 min at 10 m','10 min at 3 m','No stop needed'],0,'3 minutes at 5 m on every dive.'],
+['You need lots of air in your BCD and keep bobbing up and down. What is likely?',['Too little weight','Too much weight','Tank too full','Fins too big'],1,'Overweighting means extra air in the BCD, which is hard to control.'],
+['You float up at the safety stop with an empty BCD. What is likely?',['Too much weight','Too little weight','Mask too tight','Breathing too slowly'],1,'You are a little light. Add 0.5 to 1 kg next time.'],
+['What does BWRAF stand for?',['BCD, Weights, Releases, Air, Final OK','Breathe, Wait, Rise, Ascend, Float','Buddy, Wetsuit, Regulator, Air, Fins','None of these'],0,'Begin With Review And Friend.'],
+['When should you start equalising?',['Only when it hurts','At the surface and every metre or so going down','Only at the bottom','Never'],1,'Early and often, and always gently.'],
+['How much air should be left when you reach the surface?',['None','At least 50 bar (about 700 psi)','Exactly 100 bar','It does not matter'],1,'50 bar is the usual safety reserve.'],
+['Thumbs up under water means:',['Great!','Go up / end the dive','Go down','I need air'],1,'Use the OK sign for "good". Thumbs up means go up.'],
+['How long should you wait to fly after several days of diving?',['1 hour','4 hours','At least 18 hours','No need to wait'],2,'At least 18 hours after repetitive or multi-day diving.'],
+['How does a long slow breath out affect your buoyancy?',['You rise a little','You sink a little','No change','You spin'],1,'Lungs act as fine buoyancy control: out to sink, in to rise.'],
+['Open Water divers are trained to what depth?',['10 m','18 m (60 ft)','30 m','40 m'],1,'18 m is the Open Water limit.']
+];
+
+/* ---------- Navigation ---------- */
+const HEAD={learn:['Refresher','Short lessons, one idea at a time'],log:['Dive log','Every dive, with breathing and weight'],weight:['Weight & buoyancy','Find your right amount of lead'],me:['Setup','Your details and backups']};
+let curTab='learn';
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+function show(t){curTab=t;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));
+ document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('active',s.id==='tab-'+t));
+ document.getElementById('hTitle').textContent=HEAD[t][0];document.getElementById('hSub').textContent=HEAD[t][1];
+ render();document.querySelector('main').scrollTop=0;}
+function render(){({learn:renderLearn,log:renderLog,weight:renderWeight,me:renderMe})[curTab]();}
+
+/* ---------- Learn ---------- */
+let openTopic=null,quizState=null;
+function renderLearn(){
+ const el=document.getElementById('tab-learn');
+ if(quizState)return renderQuiz(el);
+ if(openTopic){const t=TOPICS.find(x=>x.id===openTopic);
+  el.innerHTML=`<button class="back" onclick="openTopic=null;renderLearn()">‹ All topics</button>
+  <div class="card"><h2>${t.ico} ${t.t}</h2><p class="muted">${t.s}</p>
+  ${t.ideas.map(([b,p])=>`<div class="idea"><b>${b}</b><p>${p}</p></div>`).join('')}
+  ${t.tip?`<div class="tipbox">💡 ${t.tip}</div>`:''}</div>
+  <button class="btn block ${S.learned[t.id]?'ghost':''}" onclick="S.learned['${t.id}']=!S.learned['${t.id}'];save();renderLearn()">${S.learned[t.id]?'✓ Marked as refreshed (tap to undo)':'I\'ve got this, mark as refreshed'}</button>`;
+  return;}
+ const done=TOPICS.filter(t=>S.learned[t.id]).length;
+ el.innerHTML=`<div class="card"><div class="row"><div class="grow"><b>${done} of ${TOPICS.length} topics refreshed</b></div></div>
+  <div class="progress"><div style="width:${done/TOPICS.length*100}%"></div></div>
+  <p class="muted">Start with Breathing and Buoyancy, your two focus areas.</p></div>
+  ${TOPICS.map(t=>`<div class="card topic" onclick="openTopic='${t.id}';renderLearn();document.querySelector('main').scrollTop=0">
+   <div class="ico">${t.ico}</div><div class="grow"><div class="t">${t.t}</div><div class="s">${t.s}</div></div>
+   <div class="tick ${S.learned[t.id]?'on':''}">${S.learned[t.id]?'✓':''}</div></div>`).join('')}
+  <div class="sec-title">Test yourself</div>
+  <div class="card"><h2>📝 Refresher quiz</h2><p>${QUIZ.length} quick questions.${S.quizBest!=null?` Best score: ${S.quizBest}/${QUIZ.length}.`:''}</p>
+  <div style="margin-top:10px"><button class="btn" onclick="startQuiz()">Start quiz</button></div></div>
+  <div class="note">This app is a reminder, not training. Before your first dive after a break, a refresher with an instructor is the safe choice, and dive shops are happy to do one.</div>`;
+}
+function startQuiz(){quizState={i:0,score:0,answered:null,order:QUIZ.map((_,i)=>i).sort(()=>Math.random()-.5)};renderLearn()}
+function renderQuiz(el){
+ const q=quizState;
+ if(q.i>=QUIZ.length){if(S.quizBest==null||q.score>S.quizBest){S.quizBest=q.score;save()}
+  el.innerHTML=`<div class="card" style="text-align:center"><div class="big">${q.score}<small>/${QUIZ.length}</small></div>
+  <p style="margin:8px 0 14px">${q.score>=11?'Excellent, you remember this well.':q.score>=8?'Good. Re-read the topics you missed.':'Worth going through the topics again before you dive.'}</p>
+  <div class="row" style="justify-content:center"><button class="btn" onclick="startQuiz()">Try again</button><button class="btn ghost" onclick="quizState=null;renderLearn()">Done</button></div></div>`;return;}
+ const [qq,opts,ans,why]=QUIZ[q.order[q.i]];
+ el.innerHTML=`<button class="back" onclick="quizState=null;renderLearn()">‹ Leave quiz</button>
+ <div class="card"><p class="muted">Question ${q.i+1} of ${QUIZ.length}</p><h2>${qq}</h2>
+ ${opts.map((o,k)=>{let c='';if(q.answered!=null){if(k===ans)c='right';else if(k===q.answered)c='wrong'}
+  return `<button class="opt ${c}" ${q.answered!=null?'disabled':''} onclick="answer(${k})">${o}</button>`}).join('')}
+ ${q.answered!=null?`<div class="tipbox">${q.answered===ans?'✓ Correct. ':'Not quite. '}${why}</div>
+ <div style="margin-top:12px"><button class="btn block" onclick="quizState.i++;quizState.answered=null;renderLearn()">Next</button></div>`:''}</div>`;
+}
+function answer(k){const q=quizState;q.answered=k;if(k===QUIZ[q.order[q.i]][2])q.score++;renderLearn()}
+
+/* ---------- Log ---------- */
+function sac(d){ // surface air consumption, litres per minute
+ if(!d.startBar||!d.endBar||!d.duration)return null;
+ const depth=d.avgDepth||(d.maxDepth?d.maxDepth*0.6:null);if(!depth)return null;
+ const L=TANK_L[d.tank]||11.1;
+ const v=(d.startBar-d.endBar)*L/d.duration/(depth/10+1);
+ return v>0&&v<80?v:null;}
+const sacDisp=v=>v==null?'–':(imp()?round(v/28.317,2):Math.round(v));
+const sacUnit=()=>imp()?'cu ft/min':'L/min';
+function sortedDives(){return [...S.dives].sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')))}
+function renderLog(){
+ const el=document.getElementById('tab-log');const ds=sortedDives();
+ const mins=ds.reduce((a,d)=>a+(+d.duration||0),0);
+ const deepest=ds.reduce((a,d)=>Math.max(a,+d.maxDepth||0),0);
+ const sacs=ds.map(sac).filter(v=>v!=null);
+ el.innerHTML=`<div class="stats">
+  <div class="stat"><div class="v">${(+S.profile.priorDives||0)+ds.length}</div><div class="l">total dives</div></div>
+  <div class="stat"><div class="v">${Math.floor(mins/60)}h ${mins%60}m</div><div class="l">logged time</div></div>
+  <div class="stat"><div class="v">${deepest?dDisp(deepest):'–'}</div><div class="l">deepest (${dUnit()})</div></div></div>
+  <button class="btn block" onclick="editDive()">＋ Log a dive</button>
+  ${sacs.length>=2?breathChart(ds):''}
+  <div class="sec-title">Your dives</div>
+  ${ds.length?ds.map((d,i)=>({d,n:(+S.profile.priorDives||0)+i+1})).reverse().map(({d,n})=>diveCard(d,n)).join(''):
+  '<div class="empty">No dives logged yet.<br>Your first one after Christmas goes here.</div>'}`;
+}
+function diveCard(d,n){
+ const b=BUOY[d.buoy];const s=sac(d);
+ return `<div class="card dive" onclick="editDive('${d.id}')">
+ <div class="top"><div><div class="site">${esc(d.site)||'Unnamed dive'}</div><div class="meta">${esc(d.location)}${d.location?' · ':''}${fmtDate(d.date)}</div></div><div class="num">#${n}</div></div>
+ <div class="meta">${dDisp(d.maxDepth)} ${dUnit()} · ${d.duration||'–'} min · ${wDisp(d.weightKg)} ${wUnit()} lead${s!=null?` · air ${sacDisp(s)} ${sacUnit()}`:''}</div>
+ ${b?`<span class="chip ${b[1]}">${b[0]}</span>`:''}${d.breath?`<span class="chip ${d.breath>=4?'good':d.breath>=3?'warn':'bad'}">Breathing ${d.breath}/5</span>`:''}</div>`;}
+function fmtDate(s){if(!s)return '';const d=new Date(s+'T00:00');return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})}
+function breathChart(ds){
+ const pts=ds.map(d=>sac(d)).map((v,i)=>({v,i})).filter(p=>p.v!=null);
+ const W=320,H=120,P=24;const max=Math.max(...pts.map(p=>p.v))*1.15,min=0;
+ const x=i=>P+(pts.length>1?(i/(pts.length-1))*(W-P*2):0);const y=v=>H-P-(v-min)/(max-min)*(H-P*1.6);
+ const line=pts.map((p,k)=>`${k?'L':'M'}${x(k)},${y(p.v)}`).join('');
+ return `<div class="card" style="margin-top:12px"><h2>Air use per dive</h2><p class="muted">Lower is better. It drops as your breathing gets calmer. Most divers sit around 15 to 25 L/min.</p>
+ <svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Air use trend">
+ <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round"/>
+ ${pts.map((p,k)=>`<circle cx="${x(k)}" cy="${y(p.v)}" r="4" fill="var(--accent)"/><text x="${x(k)}" y="${y(p.v)-8}" text-anchor="middle">${sacDisp(p.v)}</text>`).join('')}
+ <text x="${P}" y="${H-6}">first</text><text x="${W-P}" y="${H-6}" text-anchor="end">latest</text></svg></div>`;}
+
+function seg(name,opts,val){return `<div class="seg" data-name="${name}">${Object.entries(opts).map(([k,v])=>`<button type="button" class="${String(val)===k?'on':''}" data-v="${k}">${v}</button>`).join('')}</div>`}
+function bindSegs(root){root.querySelectorAll('.seg').forEach(s=>s.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ const was=b.classList.contains('on');s.querySelectorAll('button').forEach(x=>x.classList.remove('on'));if(!was)b.classList.add('on');}))}
+const segVal=(root,name)=>{const b=root.querySelector(`.seg[data-name="${name}"] button.on`);return b?b.dataset.v:''};
+const num=(v,d=1)=>v===''||v==null?'':round(+v,d);
+
+function editDive(id){
+ const p=S.profile;const last=sortedDives().slice(-1)[0];
+ const d=id?S.dives.find(x=>x.id===id):{date:new Date().toISOString().slice(0,10),location:last?.location||p.home||'',suit:last?.suit||p.suit,tank:last?.tank||p.tank,water:last?.water||p.water,weightKg:nextWeight().kg??'',buddy:last?.buddy||''};
+ const panel=document.getElementById('sheetPanel');
+ panel.innerHTML=`<div class="row"><h2 class="grow">${id?'Edit dive':'Log a dive'}</h2><button class="btn small ghost" onclick="closeSheet()">Close</button></div>
+ <label>Dive site</label><input id="f-site" value="${esc(d.site)}" placeholder="e.g. Twin Rocks">
+ <label>Location</label><input id="f-location" value="${esc(d.location)}" placeholder="e.g. Kaikoura, NZ">
+ <div class="grid2"><div><label>Date</label><input id="f-date" type="date" value="${d.date||''}"></div>
+ <div><label>Time in</label><input id="f-time" type="time" value="${d.time||''}"></div></div>
+ <div class="grid2"><div><label>Max depth (${dUnit()})</label><input id="f-maxDepth" type="number" inputmode="decimal" value="${d.maxDepth!=null&&d.maxDepth!==''?num(imp()?d.maxDepth*M_FT:d.maxDepth,0):''}"></div>
+ <div><label>Avg depth (${dUnit()}), optional</label><input id="f-avgDepth" type="number" inputmode="decimal" value="${d.avgDepth!=null&&d.avgDepth!==''?num(imp()?d.avgDepth*M_FT:d.avgDepth,0):''}"></div></div>
+ <div class="grid2"><div><label>Dive time (min)</label><input id="f-duration" type="number" inputmode="numeric" value="${d.duration??''}"></div>
+ <div><label>Water temp (${tUnit()})</label><input id="f-temp" type="number" inputmode="decimal" value="${d.temp!=null&&d.temp!==''?tDisp(d.temp):''}"></div></div>
+ <div class="grid2"><div><label>Start air (${pUnit()})</label><input id="f-startBar" type="number" inputmode="numeric" value="${d.startBar?pDisp(d.startBar):''}" placeholder="${imp()?3000:200}"></div>
+ <div><label>End air (${pUnit()})</label><input id="f-endBar" type="number" inputmode="numeric" value="${d.endBar?pDisp(d.endBar):''}"></div></div>
+ <div class="sec-title">Weight & buoyancy</div>
+ <div class="grid2"><div><label>Belt (${wUnit()})</label><input id="f-belt" type="number" inputmode="decimal" step="0.5" value="${d.beltKg!==''&&d.beltKg!=null?wDisp(d.beltKg):''}" oninput="sumW()"></div>
+ <div><label>BCD pockets (${wUnit()})</label><input id="f-pockets" type="number" inputmode="decimal" step="0.5" value="${d.pocketKg!==''&&d.pocketKg!=null?wDisp(d.pocketKg):''}" oninput="sumW()"></div></div>
+ <label>Total lead (${wUnit()})</label><input id="f-weight" type="number" inputmode="decimal" step="0.5" value="${d.weightKg!==''&&d.weightKg!=null?wDisp(d.weightKg):''}">
+ <label>Exposure suit</label><select id="f-suit">${Object.entries(SUITS).map(([k,v])=>`<option value="${k}" ${d.suit===k?'selected':''}>${v}</option>`).join('')}</select>
+ <div class="grid2"><div><label>Tank</label><select id="f-tank">${Object.entries(TANKS).map(([k,v])=>`<option value="${k}" ${d.tank===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div><label>Water</label><select id="f-water">${Object.entries(WATER).map(([k,v])=>`<option value="${k}" ${d.water===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
+ <label>How did the weight feel? (think about the safety stop)</label>
+ ${seg('buoy',{heavy:'Too heavy',slheavy:'Bit heavy',right:'Just right',sllight:'Bit light',light:'Too light'},d.buoy)}
+ <p class="muted" style="margin-top:6px">Heavy: lots of air in the BCD, hard to stay off the bottom. Light: struggled to go down, or floated up at the safety stop.</p>
+ <label>Breathing (1 = rushed, 5 = calm and slow)</label>
+ ${seg('breath',{1:'1',2:'2',3:'3',4:'4',5:'5'},d.breath)}
+ <div class="sec-title">Other</div>
+ <div class="grid2"><div><label>Buddy / guide</label><input id="f-buddy" value="${esc(d.buddy)}"></div>
+ <div><label>Visibility (${dUnit()})</label><input id="f-vis" type="number" inputmode="numeric" value="${d.vis!=null&&d.vis!==''?dDisp(d.vis):''}"></div></div>
+ <label>Notes (what you saw, what to try next time)</label><textarea id="f-notes">${esc(d.notes)}</textarea>
+ <div style="margin-top:16px" class="row"><button class="btn grow" onclick="saveDive('${id||''}')">Save dive</button>
+ ${id?`<button class="btn danger" onclick="delDive('${id}')">Delete</button>`:''}</div>`;
+ bindSegs(panel);openSheet();
+}
+function sumW(){const b=document.getElementById('f-belt').value,p=document.getElementById('f-pockets').value;if(b===''&&p==='')return;document.getElementById('f-weight').value=round((+b||0)+(+p||0),1)}
+function saveDive(id){
+ const g=k=>document.getElementById('f-'+k).value.trim();const panel=document.getElementById('sheetPanel');
+ const d={id:id||('d'+Date.now()),site:g('site'),location:g('location'),date:g('date'),time:g('time'),
+  maxDepth:num(toM(g('maxDepth'))),avgDepth:num(toM(g('avgDepth'))),duration:g('duration')===''?'':+g('duration'),
+  temp:num(toC(g('temp'))),startBar:num(toBar(g('startBar')),0),endBar:num(toBar(g('endBar')),0),
+  weightKg:num(toKg(g('weight')),2),beltKg:num(toKg(g('belt')),2),pocketKg:num(toKg(g('pockets')),2),suit:g('suit'),tank:g('tank'),water:g('water'),
+  buoy:segVal(panel,'buoy'),breath:segVal(panel,'breath')===''?'':+segVal(panel,'breath'),
+  buddy:g('buddy'),vis:num(toM(g('vis'))),notes:g('notes')};
+ if(!d.date){alert('Please add a date.');return}
+ const i=S.dives.findIndex(x=>x.id===id);if(i>=0)S.dives[i]=d;else S.dives.push(d);
+ save();closeSheet();render();}
+function delDive(id){if(!confirm('Delete this dive?'))return;S.dives=S.dives.filter(x=>x.id!==id);save();closeSheet();render()}
+function openSheet(){document.getElementById('sheet').classList.add('open');document.getElementById('sheetPanel').scrollTop=0}
+function closeSheet(){document.getElementById('sheet').classList.remove('open')}
+document.getElementById('sheet').onclick=e=>{if(e.target.id==='sheet')closeSheet()};
+
+/* ---------- Weight ---------- */
+function estimate(suit,tank,water){
+ const bw=+S.profile.bodyKg;if(!bw)return null;
+ let kg=bw*(SUIT_PCT[suit]??.05)+(TANK_ADJ[tank]??0);
+ if(water==='fresh')kg-=bw*.025;
+ return Math.max(0,Math.round(kg*2)/2);}
+function nextWeight(suit,tank,water){
+ const p=S.profile;suit=suit||p.suit;tank=tank||p.tank;water=water||p.water;
+ const match=sortedDives().filter(d=>d.suit===suit&&d.tank===tank&&d.water===water&&d.weightKg!==''&&d.weightKg!=null);
+ const rated=match.filter(d=>d.buoy);
+ if(rated.length){const l=rated[rated.length-1];const adj=BUOY_ADJ[l.buoy]||0;
+  const kg=Math.max(0,+l.weightKg+adj);
+  return {kg,src:'log',last:l,adj};}
+ if(match.length)return {kg:+match[match.length-1].weightKg,src:'lastNoRating',last:match[match.length-1]};
+ const e=estimate(suit,tank,water);return {kg:e,src:e==null?'none':'estimate'};}
+let wSel=null;
+function renderWeight(){
+ const p=S.profile;if(!wSel)wSel={suit:p.suit,tank:p.tank,water:p.water};
+ const nw=nextWeight(wSel.suit,wSel.tank,wSel.water);const el=document.getElementById('tab-weight');
+ const adjTxt=a=>a>0?`add ${wDisp(a)} ${wUnit()}`:a<0?`take off ${wDisp(-a)} ${wUnit()}`:'keep the same';
+ let why='';
+ if(nw.src==='log'){const b=BUOY[nw.last.buoy];why=`Last time (${fmtDate(nw.last.date)}) you wore ${wDisp(nw.last.weightKg)} ${wUnit()} and it felt <b>${b[0].toLowerCase()}</b>, so ${adjTxt(nw.adj)}.`}
+ else if(nw.src==='lastNoRating')why='Same as your last dive with this setup. Rate how it felt next time and this will adjust.';
+ else if(nw.src==='estimate')why='A rough starting estimate from your body weight, suit, tank and water. Confirm it with a buoyancy check on your first dive.';
+ else why='Add your body weight in Setup to get a starting estimate.';
+ const hist=sortedDives().filter(d=>d.weightKg!==''&&d.weightKg!=null).reverse();
+ el.innerHTML=`<div class="card">
+  <p class="muted">Suggested lead for next dive</p>
+  <div class="big">${nw.kg==null?'–':wDisp(nw.kg)} <small>${wUnit()}</small></div>
+  <p style="margin-top:6px">${why}</p>
+  <label>Suit</label><select id="w-suit">${Object.entries(SUITS).map(([k,v])=>`<option value="${k}" ${wSel.suit===k?'selected':''}>${v}</option>`).join('')}</select>
+  <div class="grid2"><div><label>Tank</label><select id="w-tank">${Object.entries(TANKS).map(([k,v])=>`<option value="${k}" ${wSel.tank===k?'selected':''}>${v}</option>`).join('')}</select></div>
+  <div><label>Water</label><select id="w-water">${Object.entries(WATER).map(([k,v])=>`<option value="${k}" ${wSel.water===k?'selected':''}>${v}</option>`).join('')}</select></div></div>
+ </div>
+ <div class="card"><h2>How to do a buoyancy check</h2>
+  <div class="idea"><b>Best: at the end of the dive</b><p>At your safety stop (5 m) with about 50 bar left, empty your BCD completely and take a normal breath. You should hover. If you sink, you are heavy. If you float up, you are light.</p></div>
+  <div class="idea"><b>At the surface, at the start</b><p>Full tank, BCD fully empty, normal breath held for a moment, legs still. You should float with the water at eye level. When you breathe out, you should slowly sink.</p></div>
+  <div class="idea"><b>Then add a little for the tank</b><p>An aluminium tank gets about 2 kg (4 lb) lighter as you breathe the air. So after a surface check with a full aluminium tank, add about 2 kg, or you will be light at the end.</p></div>
+  <div class="idea"><b>Change in small steps</b><p>Change by 0.5 to 1 kg (1 to 2 lb) at a time, and write it in the log. That record is how you find your number.</p></div>
+  <div class="note">Too much weight is the most common mistake for returning divers. It feels safe but makes buoyancy and breathing harder. Being a little light is fixed by adding 1 kg next time.</div>
+ </div>
+ <div class="card"><h2>Rough rules for new setups</h2>
+  <div class="wrow"><span>Rash guard / swimsuit</span><span>about 2% of body weight</span></div>
+  <div class="wrow"><span>3mm shorty</span><span>about 4%</span></div>
+  <div class="wrow"><span>3mm full wetsuit</span><span>about 5%</span></div>
+  <div class="wrow"><span>5mm full wetsuit</span><span>about 8%</span></div>
+  <div class="wrow"><span>7mm wetsuit</span><span>about 10%</span></div>
+  <div class="wrow"><span>7mm semi-dry + hood</span><span>about 11%</span></div>
+  <div class="wrow"><span>Aluminium tank</span><span>add about 1 kg (2 lb)</span></div>
+  <div class="wrow"><span>Steel tank</span><span>take off 1 to 2 kg</span></div>
+  <div class="wrow"><span>Fresh water</span><span>take off about 2.5% of body weight</span></div>
+  <p class="muted" style="margin-top:8px">These are only starting points. Your own log beats any rule.</p>
+ </div>
+ <div class="sec-title">Weight history</div>
+ ${hist.length?`<div class="card">${hist.map(d=>{const b=BUOY[d.buoy];return `<div class="wrow"><div><b>${wDisp(d.weightKg)} ${wUnit()}</b> <span class="muted">${fmtDate(d.date)} · ${esc(d.site)||''}</span><br><span class="muted">${SUITS[d.suit]||''} · ${d.water==='fresh'?'fresh':'salt'}${d.beltKg||d.pocketKg?` · belt ${wDisp(d.beltKg||0)}, pockets ${wDisp(d.pocketKg||0)}`:''}</span></div>${b?`<span class="chip ${b[1]}">${b[0]}</span>`:''}</div>`}).join('')}</div>`:'<div class="empty">Weights from your logged dives will show here.</div>'}`;
+ ['suit','tank','water'].forEach(k=>document.getElementById('w-'+k).onchange=e=>{wSel[k]=e.target.value;renderWeight()});
+}
+
+/* ---------- Setup ---------- */
+function renderMe(){
+ const p=S.profile;const el=document.getElementById('tab-me');
+ el.innerHTML=`<div class="card"><h2>Units</h2>${seg('units',{metric:'kg · m · bar',imperial:'lb · ft · psi'},p.units)}</div>
+ <div class="card"><h2>You and your gear</h2>
+  <label>Body weight (${wUnit()})</label><input id="p-body" type="number" inputmode="decimal" value="${p.bodyKg?wDisp(+p.bodyKg):''}">
+  <label>Usual suit</label><select id="p-suit">${Object.entries(SUITS).map(([k,v])=>`<option value="${k}" ${p.suit===k?'selected':''}>${v}</option>`).join('')}</select>
+  <label>Usual tank</label><select id="p-tank">${Object.entries(TANKS).map(([k,v])=>`<option value="${k}" ${p.tank===k?'selected':''}>${v}</option>`).join('')}</select>
+  <label>Usual water</label><select id="p-water">${Object.entries(WATER).map(([k,v])=>`<option value="${k}" ${p.water===k?'selected':''}>${v}</option>`).join('')}</select>
+  <label>BCD</label><select id="p-bcd">${Object.entries({jacket:'Jacket style',back:'Back inflate',wing:'Wing / backplate'}).map(([k,v])=>`<option value="${k}" ${p.bcd===k?'selected':''}>${v}</option>`).join('')}</select>
+  <label>Home dive area</label><input id="p-home" value="${esc(p.home)}">
+  <label>Certification</label><input id="p-cert" value="${esc(p.cert)}">
+  <label>Dives before this log (for your total count)</label><input id="p-prior" type="number" inputmode="numeric" value="${p.priorDives??''}">
+  <div style="margin-top:14px"><button class="btn block" onclick="saveMe()">Save</button></div></div>
+ <div class="card"><h2>Backup</h2><p>Your log lives on this phone only. Save a backup file now and then.</p>
+  <div class="row wrap" style="margin-top:10px"><button class="btn ghost small" onclick="exportData()">⬇ Save backup</button>
+  <label class="btn ghost small" style="margin:0;color:var(--text);font-size:14px">⬆ Restore<input type="file" accept=".json" style="display:none" onchange="importData(this)"></label></div></div>`;
+ bindSegs(el);
+ el.querySelectorAll('.seg[data-name="units"] button').forEach(b=>b.addEventListener('click',()=>{S.profile.units=b.dataset.v;save();renderMe()}));
+}
+function saveMe(){
+ const g=k=>document.getElementById('p-'+k).value.trim();
+ Object.assign(S.profile,{bodyKg:num(toKg(g('body')),1),suit:g('suit'),tank:g('tank'),water:g('water'),bcd:g('bcd'),home:g('home'),cert:g('cert'),priorDives:g('prior')===''?0:+g('prior')});
+ wSel=null;save();renderMe();toast('Saved');}
+function exportData(){
+ const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='dive-log-'+new Date().toISOString().slice(0,10)+'.json';a.click();}
+function importData(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!d.dives)throw 0;
+ if(!confirm('Replace everything in the app with this backup?'))return;S=d;S.profile=Object.assign({},DEFAULT.profile,S.profile);S.learned=S.learned||{};save();render();toast('Restored')}catch(e){alert('That file is not a dive log backup.')}};r.readAsText(f)}
+function toast(t){const d=document.createElement('div');d.textContent=t;d.style.cssText='position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--good);color:#04202a;padding:8px 16px;border-radius:20px;font-weight:600;z-index:30';document.body.appendChild(d);setTimeout(()=>d.remove(),1400)}
+
+render();
+</script>
+</body>
+</html>
