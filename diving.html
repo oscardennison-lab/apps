@@ -124,7 +124,7 @@ svg text{fill:var(--muted);font-size:10px}
 <script>
 /* ---------- Storage ---------- */
 const KEY='dive-app-v1';
-const DEFAULT={profile:{units:'metric',bodyKg:82,suit:'7full',tank:'al80',water:'salt',bcd:'back',priorDives:23,cert:'Open Water (1986)',home:'Kaikoura, NZ'},dives:[],learned:{},quizBest:null};
+const DEFAULT={profile:{units:'metric',bodyKg:82,suit:'5full',tank:'al80',water:'salt',bcd:'back',priorDives:23,cert:'Open Water (1986)',home:'Kaikoura, NZ'},dives:[],learned:{},quizBest:null};
 let S;
 try{S=JSON.parse(localStorage.getItem(KEY))||null}catch(e){S=null}
 if(!S)S=JSON.parse(JSON.stringify(DEFAULT));
@@ -179,12 +179,12 @@ const TOPICS=[
  tip:'A Peak Performance Buoyancy course with an instructor is the fastest way to fix buoyancy. It is usually just 2 dives and fits well with your January dives.'},
 {id:'cold',ico:'🥶',t:'Cold water (Kaikoura)',s:'Staying warm and calm',ideas:[
  ['Cold makes you breathe harder','Cold water makes you breathe faster and use more air. Expect your air to run out sooner than in the tropics, and check your gauge more often.'],
- ['Thicker suit, more lead','A 7mm suit floats a lot, so you need much more weight than in the Philippines. Expect roughly double. Log it so you can switch between cold and warm setups.'],
+ ['Thicker suit, more lead','A 5mm or 7mm suit floats a lot, so you need much more weight than in the Philippines, often roughly double. Log it so you can switch between cold and warm setups.'],
  ['The suit gets thinner as you go down','Water pressure squashes the bubbles in neoprene, so you get heavier as you descend and lighter as you come up. Be ready to dump air from your BCD on the way up.'],
  ['Hood and gloves','A hood keeps a lot of heat in. Put it on before your mask, and let a little water in at the neck so it seals well.'],
  ['Ease into it','The first breaths in cold water can make you gasp. Float at the surface, put your face in, and breathe slowly for a minute before you descend.'],
  ['Get out before you are cold','Shivering means it is time to end the dive. Being cold also raises the risk of decompression sickness.']],
- tip:'Kaikoura dive shops know local conditions well. A guided first dive there is a good way to check your weight and settle your breathing.'},
+ tip:'A shallow shore session (like Lyttelton Harbour) is perfect for a weight check. Always take a buddy, even for practice in the shallows. Kaikoura dive shops know local conditions well too.'},
 {id:'check',ico:'✅',t:'Pre-dive buddy check',s:'BWRAF: Begin With Review And Friend',ideas:[
  ['B: BCD','Inflate and deflate it. Check the inflator button and dump valves work.'],
  ['W: Weights','Are they on? Is the weight belt or the pockets secure, and can you both release them?'],
