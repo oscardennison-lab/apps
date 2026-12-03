@@ -146,9 +146,9 @@ const GEAR_SEED=[
  {id:'g-bcd',type:'bcd',name:'Cressi BCD, size L, Lock-Aid weight pockets'},
  {id:'g-suit',type:'suit',name:'Cressi Medas wetsuit, 5mm'},
  {id:'g-mask1',type:'mask',name:'XDEEP Radical mask, size L'},
- {id:'g-mask2',type:'mask',name:'Oceanic Mini Shadow mask (Ice, neoprene strap)'},
- {id:'g-mask3',type:'mask',name:'Oceanic mask (blue case)'},
+ {id:'g-mask2',type:'mask',name:'Oceanic Mini Shadow mask (Ice, neoprene strap)',notes:'Kept in the blue Oceanic case.'},
  {id:'g-belt',type:'weights',name:'Weight belt'}];
+if(!S.seeded.includes('rm-g-mask3')){S.gear=S.gear.filter(g=>g.id!=='g-mask3');S.seeded.push('rm-g-mask3')}
 GEAR_SEED.forEach(g=>{if(!S.seeded.includes(g.id)){if(!S.gear.some(x=>x.id===g.id))S.gear.push(Object.assign({service:'',notes:''},g));S.seeded.push(g.id)}});
 SEED.forEach(d=>{if(!S.seeded.includes(d.id)){if(!S.dives.some(x=>x.id===d.id))S.dives.push(Object.assign({tank:'al80'},d));S.seeded.push(d.id)}});
 save();
