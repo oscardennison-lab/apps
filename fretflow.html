@@ -88,12 +88,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .fb-btn.on{background:var(--amber-dim);color:var(--amber);border-color:var(--amber);}
 .fb-scroll{overflow-x:auto;padding:0 16px 8px;-webkit-overflow-scrolling:touch;}
 .fb-table{border-collapse:collapse;}
-.fb-str-lbl{font-size:10px;color:var(--text3);padding-right:6px;text-align:right;width:28px;}
-.fb-fret-lbl{font-size:10px;color:var(--text3);text-align:center;padding-bottom:4px;width:34px;}
-.fb-cell{width:34px;height:34px;text-align:center;vertical-align:middle;position:relative;}
+.fb-str-lbl{font-size:13px;font-weight:700;color:var(--text3);padding-right:6px;text-align:right;width:28px;}
+.fb-fret-lbl{font-size:13px;font-weight:600;color:var(--text3);text-align:center;padding-bottom:4px;width:38px;}
+.fb-cell{width:38px;height:38px;text-align:center;vertical-align:middle;position:relative;}
 .fb-cell::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--border);transform:translateY(-50%);}
 .fb-cell::after{content:'';position:absolute;top:0;bottom:0;right:0;width:0.5px;background:var(--bg4);}
-.fb-note{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;position:relative;z-index:1;}
+.fb-note{width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;position:relative;z-index:1;}
 .fb-nat{background:#3a3a3a;color:#e8e8e8;border:0.5px solid #555;font-weight:600;}
 .fb-sharp{background:#252525;color:#888;border:0.5px solid #383838;}
 .fb-root{background:var(--amber);color:#0e0e0e;font-weight:700;box-shadow:0 0 6px rgba(232,160,48,0.4);}
@@ -2027,8 +2027,8 @@ function renderFretboard(){
       else if(fbMode==='natural'){cls=nat?'fb-nat':'fb-sharp';show=nat;}
       else if(fbMode==='pentatonic'){cls=penta?'fb-penta':'fb-sharp';show=penta;}
       if(f===0){
-        html+=`<td class="fb-open-cell"><div class="fb-note ${cls}" style="width:26px;height:26px;font-size:9px;visibility:${show?'visible':'hidden'}">${note}</div></td>`;
-        html+=`<td><div class="fb-nut" style="height:34px"></div></td>`;
+        html+=`<td class="fb-open-cell"><div class="fb-note ${cls}" style="width:30px;height:30px;font-size:13px;visibility:${show?'visible':'hidden'}">${note}</div></td>`;
+        html+=`<td><div class="fb-nut" style="height:38px"></div></td>`;
       } else {
         html+=`<td class="fb-cell"><div class="fb-note ${cls}" style="visibility:${show?'visible':'hidden'}">${note}</div></td>`;
       }
@@ -3088,12 +3088,12 @@ function drawPentaSvg(shape){
   const maxF=Math.max(...dots.map(d=>d.f));
   const nF=maxF-minF+1;
   const nS=6;
-  const fW=44, sW=26, x0=32, y0=18;
-  const W=x0+nF*fW+16, H=y0+(nS-1)*sW+30;
-  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto">`;
+  const fW=50, sW=34, x0=32, y0=22;
+  const W=x0+nF*fW+16, H=y0+(nS-1)*sW+34;
+  let svg=`<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto;max-width:100%;height:auto">`;
   // string labels left side
   const strLabels=['e','B','G','D','A','E'];
-  for(let s=0;s<nS;s++) svg+=`<text x="${x0-10}" y="${y0+s*sW+5}" text-anchor="end" font-size="12" fill="var(--text3)" font-weight="600">${strLabels[s]}</text>`;
+  for(let s=0;s<nS;s++) svg+=`<text x="${x0-10}" y="${y0+s*sW+5}" text-anchor="end" font-size="15" fill="var(--text3)" font-weight="600">${strLabels[s]}</text>`;
   // strings
   for(let s=0;s<nS;s++) svg+=`<line x1="${x0}" y1="${y0+s*sW}" x2="${x0+nF*fW}" y2="${y0+s*sW}" stroke="var(--border)" stroke-width="1.5"/>`;
   // frets
@@ -3101,18 +3101,18 @@ function drawPentaSvg(shape){
   // fret numbers
   for(let f=0;f<nF;f++){
     const fn=minF+f;
-    svg+=`<text x="${x0+f*fW+fW/2}" y="${y0+(nS-1)*sW+22}" text-anchor="middle" font-size="13" fill="var(--text3)" font-weight="600">${fn}</text>`;
+    svg+=`<text x="${x0+f*fW+fW/2}" y="${y0+(nS-1)*sW+26}" text-anchor="middle" font-size="15" fill="var(--text3)" font-weight="600">${fn}</text>`;
   }
   // dots with note names
   dots.forEach(d=>{
     const cx=x0+(d.f-minF)*fW+fW/2;
     const cy=y0+d.s*sW;
     if(d.root){
-      svg+=`<circle cx="${cx}" cy="${cy}" r="13" fill="var(--amber)"/>`;
-      svg+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="12" fill="#0e0e0e" font-weight="800">${d.note}</text>`;
+      svg+=`<circle cx="${cx}" cy="${cy}" r="16" fill="var(--amber)"/>`;
+      svg+=`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="16" fill="#0e0e0e" font-weight="800">${d.note}</text>`;
     } else {
-      svg+=`<circle cx="${cx}" cy="${cy}" r="12" fill="var(--bg3)" stroke="var(--green)" stroke-width="2"/>`;
-      svg+=`<text x="${cx}" y="${cy+5}" text-anchor="middle" font-size="11" fill="var(--green)" font-weight="700">${d.note}</text>`;
+      svg+=`<circle cx="${cx}" cy="${cy}" r="15" fill="var(--bg3)" stroke="var(--green)" stroke-width="2"/>`;
+      svg+=`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="16" fill="var(--green)" font-weight="800">${d.note}</text>`;
     }
   });
   svg+='</svg>';
@@ -3140,7 +3140,7 @@ function renderPentaShapes(){
       ${drawPentaSvg(sh)}
       <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:12px">
         ${sh.dots.filter(d=>d.note).map(d=>`
-          <div style="padding:4px 12px;border-radius:20px;font-size:14px;font-weight:700;background:${d.root?'var(--amber)':'var(--bg3)'};color:${d.root?'#0e0e0e':'var(--green)'};border:${d.root?'none':'1.5px solid var(--green)'}">${d.note}${d.root?' ★':''}</div>
+          <div style="padding:5px 13px;border-radius:20px;font-size:16px;font-weight:800;background:${d.root?'var(--amber)':'var(--bg3)'};color:${d.root?'#0e0e0e':'var(--green)'};border:${d.root?'none':'1.5px solid var(--green)'}">${d.note}${d.root?' ★':''}</div>
         `).join('')}
       </div>
       <div class="penta-tip" id="penta-tip-${i}" style="display:none">
