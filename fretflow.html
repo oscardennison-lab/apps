@@ -191,6 +191,12 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .penta-shape-title{font-size:16px;font-weight:600;color:var(--text);}
 .penta-shape-pos{font-size:16px;color:var(--text3);}
 .penta-tip{font-size:15px;color:var(--text2);line-height:1.55;margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border);}
+.key-picker{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px;}
+.key-picker .chip{padding:10px 0;font-weight:800;}
+.key-picker .chip.on{background:var(--amber);color:#0e0e0e;border-color:var(--amber);}
+.shape-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:16px;padding:16px;margin:0 16px 14px;}
+.shape-card-sub{font-size:15px;color:var(--text2);margin-top:2px;margin-bottom:12px;}
+.shape-card-tip{font-size:16px;color:var(--text2);line-height:1.55;margin-top:12px;}
 /* THEORY */
 .theory-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:16px;padding:16px;margin:0 16px 12px;cursor:pointer;transition:border-color 0.15s;}
 .theory-card:active{border-color:var(--amber);}
@@ -397,6 +403,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   <div class="page-header"><div class="page-title">Chords and fretboard</div></div>
   <div class="filter-row" style="overflow-x:auto;scrollbar-width:none">
     <button class="filter-tab on" onclick="switchChordView('notes',this)">By note</button>
+    <button class="filter-tab" onclick="switchChordView('caged',this)">CAGED</button>
     <button class="filter-tab" onclick="switchChordView('chords',this)">Open</button>
     <button class="filter-tab" onclick="switchChordView('barre',this)">Barre</button>
     <button class="filter-tab" onclick="switchChordView('explorer',this)">Explorer</button>
@@ -413,6 +420,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
       <div id="note-picker" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px"></div>
       <div id="note-chords"></div>
     </div>
+  </div>
+  <div id="cv-caged" style="display:none">
+    <div style="padding:0 16px">
+      <div style="padding:4px 0 10px;font-size:16px;color:var(--text2);line-height:1.6">One chord, five places to play it. Pick a chord and work up the neck. Amber dots are the root.</div>
+      <div id="caged-key-picker" class="key-picker"></div>
+    </div>
+    <div id="caged-shapes"></div>
   </div>
   <div id="cv-chords" style="display:none">
     <div style="padding:0 16px">
@@ -592,9 +606,21 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 <!-- PENTATONIC -->
 <div class="panel" id="p-penta">
   <div class="page-header">
-    <div class="page-title">Pentatonic shapes</div>
-    <div class="page-sub">A minor · all 5 positions</div>
+    <div class="page-title">Scale shapes</div>
+    <div class="page-sub">5 positions up the neck</div>
   </div>
+  <div class="filter-row">
+    <button class="filter-tab on" id="sv-tab-penta" onclick="switchScaleView('penta')">A minor pentatonic</button>
+    <button class="filter-tab" id="sv-tab-major" onclick="switchScaleView('major')">Major scale</button>
+  </div>
+  <div id="sv-major" style="display:none">
+    <div style="padding:0 16px">
+      <div style="font-size:16px;color:var(--text2);line-height:1.6;margin-bottom:10px">Pick a key. Each shape has the same 7 notes in a different place on the neck. Amber dots are the root.</div>
+      <div id="major-key-picker" class="key-picker"></div>
+    </div>
+    <div id="major-shapes"></div>
+  </div>
+  <div id="sv-penta">
   <div style="padding:0 16px;margin-bottom:12px;font-size:15px;color:var(--text2);line-height:1.6">
     These are <strong style="color:var(--text)">your exact 5 shapes</strong> from the photo — A minor pentatonic. Amber dots are root notes (A). Learn to connect them and you can solo anywhere on the neck.
   </div>
@@ -606,6 +632,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   </div>
   <div style="padding:0 16px">
     <button class="amber-btn" onclick="quickAsk('Explain how the 5 shapes of the A minor pentatonic scale connect across the neck and how to practice linking them together.')">Ask coach to explain →</button>
+  </div>
   </div>
 </div>
 
@@ -799,6 +826,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
         <div class="test-step"><div class="test-step-dot"></div><div>Pick any chord (e.g. G) and find all 5 CAGED shapes up the neck</div></div>
         <div class="test-step"><div class="test-step-dot"></div><div>CAGED shapes for G: G shape (open), E shape (fret 3), D shape (fret 5), C shape (fret 7), A shape (fret 10)</div></div>
       </div>
+      <button class="amber-btn" style="margin-bottom:8px" onclick="event.stopPropagation();openCaged()">See the 5 CAGED shapes →</button>
       <button class="ghost-btn" style="width:100%;margin-bottom:8px" onclick="event.stopPropagation();quickAsk('Explain the CAGED system for G major. Show me all 5 chord shapes and where they sit on the neck.')">Ask coach to explain CAGED →</button>
       <button class="pass-btn" id="tbtn-0" onclick="event.stopPropagation();toggleTestPass(0)">Mark as passed ✓</button>
     </div>
@@ -2004,7 +2032,7 @@ function openBarreDetail(data){
 function switchChordView(mode,el){
   document.querySelectorAll('#p-chords .filter-tab').forEach(b=>b.classList.remove('on'));
   el.classList.add('on');
-  ['notes','chords','barre','explorer','sevenths','sus','extended','slash','triads','fretboard'].forEach(m=>{
+  ['notes','caged','chords','barre','explorer','sevenths','sus','extended','slash','triads','fretboard'].forEach(m=>{
     const el=document.getElementById('cv-'+m);
     if(el) el.style.display=m===mode?'block':'none';
   });
@@ -2579,6 +2607,7 @@ function dailyGo(where){
     if(b)setGameStr(v,b);
   } else if(where==='shape'){
     goPanel('penta');
+    switchScaleView('penta');
     const i=daily.shape-1, card=document.getElementById('psh-'+i), tip=document.getElementById('penta-tip-'+i);
     if(card){if(tip&&tip.style.display==='none')togglePentaShape(i);card.scrollIntoView({block:'start'});}
   } else if(where==='barre'){
@@ -3100,10 +3129,10 @@ function drawPentaSvg(shape){
   // strings
   for(let s=0;s<nS;s++) svg+=`<line x1="${x0}" y1="${y0+s*sW}" x2="${x0+nF*fW}" y2="${y0+s*sW}" stroke="var(--border)" stroke-width="1.5"/>`;
   // frets
-  for(let f=0;f<=nF;f++) svg+=`<line x1="${x0+f*fW}" y1="${y0}" x2="${x0+f*fW}" y2="${y0+(nS-1)*sW}" stroke="var(--border)" stroke-width="${f===0?4:1}"/>`;
+  for(let f=0;f<=nF;f++) svg+=`<line x1="${x0+f*fW}" y1="${y0}" x2="${x0+f*fW}" y2="${y0+(nS-1)*sW}" stroke="var(--border)" stroke-width="${f===(minF===0?1:0)?4:1}"/>`;
   // fret numbers
   for(let f=0;f<nF;f++){
-    const fn=minF+f;
+    const fn=minF+f||'open';
     svg+=`<text x="${x0+f*fW+fW/2}" y="${y0+(nS-1)*sW+38}" text-anchor="middle" font-size="15" fill="var(--text3)" font-weight="600">${fn}</text>`;
   }
   // dots with note names
@@ -3161,6 +3190,134 @@ function renderPentaShapes(){
     </div>`).join('');
 }
 
+// ── CAGED CHORDS AND MAJOR SCALE SHAPES ─────────────────────
+// Both are stored once as fret offsets from the root, then moved to the chosen key.
+// Strings run Low E → high e. rootStr: 0=Low E, 1=A, 2=D. null = string not played.
+const CAGED_SHAPES=[
+  {key:'C',rootStr:1,rootName:'A string',chord:[null,0,-1,-3,-2,-3],
+   scale:[[-3,-2,0],[-3,-1,0],[-3,-1,0],[-3,-1],[-3,-2,0],[-3,-2,0]],
+   tip:'Barre the top 3 strings with your first finger, then build the C shape with the other three. If it is a stretch, play just the top 4 strings.'},
+  {key:'A',rootStr:1,rootName:'A string',chord:[null,0,2,2,2,0],
+   scale:[[0,2],[-1,0,2],[-1,0,2],[-1,1,2],[0,2,3],[0,2]],
+   tip:'This is your A-shape barre chord. Lay your third finger flat across the D, G and B strings.'},
+  {key:'G',rootStr:0,rootName:'Low E string',chord:[0,-1,-3,-3,-3,0],
+   scale:[[-3,-1,0],[-3,-1,0],[-3,-1],[-4,-3,-1],[-3,-2,0],[-3,-1,0]],
+   tip:'The full shape is a big stretch, so skip it for now. Lay one finger across the D, G and B strings: those 3 notes are already the whole chord.'},
+  {key:'E',rootStr:0,rootName:'Low E string',chord:[0,2,2,1,0,0],
+   scale:[[-1,0,2],[-1,0,2],[-1,1,2],[-1,1,2],[0,2],[-1,0,2]],
+   tip:'This is your E-shape barre chord. First finger across all 6 strings, then the E shape in front of it.'},
+  {key:'D',rootStr:2,rootName:'D string',chord:[null,null,0,2,3,2],
+   scale:[[0,2,3],[0,2],[-1,0,2],[-1,0,2],[0,2,3],[0,2,3]],
+   tip:'Only 4 strings. First finger on the D string root, then the D shape two frets above it.'},
+];
+const STRING_PITCH=[4,9,2,7,11,4]; // Low E → high e, C=0
+const MAJOR_SCALES={
+  A:['A','B','C#','D','E','F#','G#'], B:['B','C#','D#','E','F#','G#','A#'],
+  C:['C','D','E','F','G','A','B'],    D:['D','E','F#','G','A','B','C#'],
+  E:['E','F#','G#','A','B','C#','D#'],F:['F','G','A','B♭','C','D','E'],
+  G:['G','A','B','C','D','E','F#'],
+};
+const MAJOR_STEPS=[0,2,4,5,7,9,11];
+const ROOT_PITCH={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+let shapeKey='G';
+try{const k=localStorage.getItem('fretflow_shape_key');if(MAJOR_SCALES[k])shapeKey=k;}catch(e){}
+
+function majorNoteName(key,si,f){
+  const step=(STRING_PITCH[si]+f-ROOT_PITCH[key]+24)%12;
+  return MAJOR_SCALES[key][MAJOR_STEPS.indexOf(step)];
+}
+// Lowest place on the neck where every offset of a shape is on the fretboard
+function shapeRootFret(key,shape,offsets){
+  const r=(ROOT_PITCH[key]-STRING_PITCH[shape.rootStr]+12)%12;
+  return r+Math.min(...offsets)<0?r+12:r;
+}
+function cagedChord(key,shape){
+  const r=shapeRootFret(key,shape,shape.chord.filter(o=>o!==null));
+  return {shape,frets:shape.chord.map(o=>o===null?null:r+o),rootFret:r};
+}
+function majorShape(key,shape){
+  const r=shapeRootFret(key,shape,shape.scale.flat());
+  const dots=[];
+  shape.scale.forEach((offs,si)=>offs.forEach(o=>{
+    const note=majorNoteName(key,si,r+o);
+    dots.push({s:5-si,f:r+o,note,root:note===key});
+  }));
+  return {shape,dots,rootFret:r,minF:Math.min(...dots.map(d=>d.f)),maxF:Math.max(...dots.map(d=>d.f))};
+}
+
+function drawCagedSvg(key,c){
+  const fretted=c.frets.filter(f=>f>0);
+  const hasOpen=c.frets.includes(0);
+  const start=hasOpen||Math.min(...fretted)===1?1:Math.min(...fretted);
+  const nF=4,sW=42,fH=44,x0=44,y0=46,W=x0+5*sW+26,H=y0+nF*fH+8;
+  let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto;max-width:320px;height:auto">`;
+  for(let i=0;i<6;i++) svg+=`<line x1="${x0+i*sW}" y1="${y0}" x2="${x0+i*sW}" y2="${y0+nF*fH}" stroke="var(--text3)" stroke-width="1.5"/>`;
+  for(let f=0;f<=nF;f++) svg+=`<line x1="${x0}" y1="${y0+f*fH}" x2="${x0+5*sW}" y2="${y0+f*fH}" stroke="var(--text3)" stroke-width="${f===0&&start===1?5:1}"/>`;
+  for(let f=0;f<nF;f++) svg+=`<text x="${x0-30}" y="${y0+(f+0.5)*fH+6}" text-anchor="middle" font-size="17" fill="var(--text2)" font-weight="600">${start+f}</text>`;
+  c.frets.forEach((f,si)=>{
+    const cx=x0+si*sW;
+    if(f===null){svg+=`<text x="${cx}" y="${y0-14}" text-anchor="middle" font-size="22" fill="var(--text2)">×</text>`;return;}
+    const cy=f===0?y0-22:y0+(f-start+0.5)*fH;
+    const note=majorNoteName(key,si,f), root=note===key;
+    svg+=`<circle cx="${cx}" cy="${cy}" r="18" fill="${root?'var(--amber)':'var(--bg3)'}" stroke="${root?'var(--amber)':'var(--green)'}" stroke-width="2"/>`;
+    svg+=`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="18" fill="${root?'#0e0e0e':'var(--green)'}" font-weight="800">${note}</text>`;
+  });
+  return svg+'</svg>';
+}
+
+function renderShapeViews(){
+  const key=shapeKey, scale=MAJOR_SCALES[key];
+  const picker=NOTE_ROOTS.map(r=>`<button class="chip${r===key?' on':''}" onclick="pickShapeKey('${r}')">${r}</button>`).join('');
+  document.getElementById('caged-key-picker').innerHTML=picker;
+  document.getElementById('major-key-picker').innerHTML=picker;
+
+  const chords=CAGED_SHAPES.map(s=>cagedChord(key,s))
+    .sort((a,b)=>Math.min(...a.frets.filter(f=>f!==null))-Math.min(...b.frets.filter(f=>f!==null)));
+  document.getElementById('caged-shapes').innerHTML=chords.map(c=>{
+    const open=c.frets.includes(0);
+    return `<div class="shape-card">
+      <div class="penta-shape-title">${key} chord · ${c.shape.key} shape</div>
+      <div class="shape-card-sub">Root on ${c.shape.rootName}, ${c.rootFret?'fret '+c.rootFret:'open'}</div>
+      ${drawCagedSvg(key,c)}
+      <div class="shape-card-tip">${open?`This is the open ${key} chord you already know.`:c.shape.tip}</div>
+    </div>`;}).join('')+
+    `<div style="padding:0 16px"><button class="amber-btn" onclick="openMajorScale()">See the ${key} major scale shapes →</button></div>`;
+
+  const shapes=CAGED_SHAPES.map(s=>majorShape(key,s)).sort((a,b)=>a.minF-b.minF);
+  document.getElementById('major-shapes').innerHTML=`
+    <div class="shape-card">
+      <div class="penta-shape-title">${key} major: ${scale.join(' ')}</div>
+      <div class="shape-card-tip" style="margin-top:6px">Start with the E shape. Play from one amber dot up to the next, saying each note.</div>
+    </div>`+shapes.map(m=>`<div class="shape-card">
+      <div class="penta-shape-title">${key} major · ${m.shape.key} shape</div>
+      <div class="shape-card-sub">${m.minF?`Frets ${m.minF}–${m.maxF}`:`Open to fret ${m.maxF}`} · root on ${m.shape.rootName}, fret ${m.rootFret}</div>
+      ${drawPentaSvg(m)}
+    </div>`).join('')+
+    `<div style="padding:0 16px"><button class="amber-btn" onclick="openCaged()">See the ${key} chord in these 5 places →</button></div>`;
+}
+function pickShapeKey(k){
+  shapeKey=k;
+  try{localStorage.setItem('fretflow_shape_key',k);}catch(e){}
+  renderShapeViews();
+}
+function switchScaleView(v){
+  ['penta','major'].forEach(m=>{
+    document.getElementById('sv-'+m).style.display=m===v?'block':'none';
+    document.getElementById('sv-tab-'+m).classList.toggle('on',m===v);
+  });
+}
+function openCaged(){
+  goPanel('chords');
+  switchChordView('caged',document.querySelector(`#p-chords .filter-tab[onclick*="'caged'"]`));
+  document.getElementById('p-chords').scrollTop=0;
+}
+function openMajorScale(key){
+  if(key)pickShapeKey(key);
+  goPanel('penta');
+  switchScaleView('major');
+  document.getElementById('p-penta').scrollTop=0;
+}
+
 // ── MUSIC THEORY ───────────────────────────────────────────
 const THEORY_TOPICS=[
   {
@@ -3196,7 +3353,8 @@ Build a chord on each note and you get the 7 chords in the key of G:<br><br>
   <tr><td>vi</td><td>Em</td><td>Minor</td></tr>
   <tr><td>vii°</td><td>F#dim</td><td>Diminished</td></tr>
 </table>
-This is why G, C, D and Em always sound good together — they all belong to the same key. Almost every song you know uses chords from one key.`
+This is why G, C, D and Em always sound good together — they all belong to the same key. Almost every song you know uses chords from one key.<br><br>
+<button class="amber-btn" onclick="event.stopPropagation();openMajorScale('G')">See the G major scale shapes →</button>`
   },
   {
     title:'The I-IV-V — the most common progression',
@@ -3225,7 +3383,8 @@ Shape 2 (fret 7) → D shape<br>
 Shape 3 (fret 10) → C shape<br>
 Shape 4 (fret 12) → A shape<br>
 Shape 5 (fret 2) → G shape<br><br>
-When you know which CAGED shape you're in, you automatically know which chord tones are under your fingers while you solo. That's how guitarists make their solos sound musical rather than just scale-running.`
+When you know which CAGED shape you're in, you automatically know which chord tones are under your fingers while you solo. That's how guitarists make their solos sound musical rather than just scale-running.<br><br>
+<button class="amber-btn" onclick="event.stopPropagation();openCaged()">See the 5 CAGED shapes →</button>`
   },
   {
     title:'Semitones, tones and the chromatic scale',
@@ -3802,6 +3961,7 @@ renderFretboard();
 renderPlan();
 initTrainer();
 renderPentaShapes();
+renderShapeViews();
 renderTheory();
 initGame();
 initTests();
