@@ -194,6 +194,7 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .key-picker{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:14px;}
 .key-picker .chip{padding:10px 0;font-weight:800;}
 .key-picker .chip.on{background:var(--amber);color:#0e0e0e;border-color:var(--amber);}
+#cg-small.on,#cg-full.on{background:var(--amber-dim);color:var(--amber);border-color:var(--amber);}
 .shape-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:16px;padding:16px;margin:0 16px 14px;}
 .shape-card-sub{font-size:15px;color:var(--text2);margin-top:2px;margin-bottom:12px;}
 .shape-card-tip{font-size:16px;color:var(--text2);line-height:1.55;margin-top:12px;}
@@ -423,8 +424,13 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
   </div>
   <div id="cv-caged" style="display:none">
     <div style="padding:0 16px">
-      <div style="padding:4px 0 10px;font-size:16px;color:var(--text2);line-height:1.6">One chord, five places to play it. Pick a chord and work up the neck. Amber dots are the root.</div>
+      <div style="padding:4px 0 10px;font-size:16px;color:var(--text2);line-height:1.6">One chord, five places to play it. The number in each dot is the finger to use. Amber dots are the root.</div>
       <div id="caged-key-picker" class="key-picker"></div>
+      <div style="display:flex;gap:6px;margin-bottom:14px">
+        <button class="chip" id="cg-small" onclick="setCagedSize('small')">Small hands</button>
+        <button class="chip" id="cg-full" onclick="setCagedSize('full')">Full shape</button>
+      </div>
+      <div id="caged-hand"></div>
     </div>
     <div id="caged-shapes"></div>
   </div>
@@ -3193,22 +3199,34 @@ function renderPentaShapes(){
 // ── CAGED CHORDS AND MAJOR SCALE SHAPES ─────────────────────
 // Both are stored once as fret offsets from the root, then moved to the chosen key.
 // Strings run Low E → high e. rootStr: 0=Low E, 1=A, 2=D. null = string not played.
+// fingers: 1=index 2=middle 3=ring 4=little, 0=open string. The same finger twice on a fret = barre.
+// small: the same chord on fewer strings, for small hands. Unused strings are null.
 const CAGED_SHAPES=[
   {key:'C',rootStr:1,rootName:'A string',chord:[null,0,-1,-3,-2,-3],
    scale:[[-3,-2,0],[-3,-1,0],[-3,-1,0],[-3,-1],[-3,-2,0],[-3,-2,0]],
-   tip:'Barre the top 3 strings with your first finger, then build the C shape with the other three. If it is a stretch, play just the top 4 strings.'},
+   fingers:[null,4,3,1,2,1],openFingers:[null,3,2,0,1,0],
+   tip:'Finger 1 lies across the top 3 strings. Fingers 2, 3 and 4 make the C shape in front of it.',
+   small:{fingers:[null,null,3,1,2,1],tip:'Leave out the A string and your little finger gets a rest. Finger 1 lies across the top 3 strings, and the whole shape fits in 3 frets.'}},
   {key:'A',rootStr:1,rootName:'A string',chord:[null,0,2,2,2,0],
    scale:[[0,2],[-1,0,2],[-1,0,2],[-1,1,2],[0,2,3],[0,2]],
-   tip:'This is your A-shape barre chord. Lay your third finger flat across the D, G and B strings.'},
+   fingers:[null,1,3,3,3,1],openFingers:[null,0,1,2,3,0],
+   tip:'This is your A-shape barre chord. Finger 1 lies across 5 strings, and finger 3 lies flat across the D, G and B strings.',
+   small:{fingers:[null,1,3,3,3,null],tip:'No full barre. Finger 1 presses only the A string, and finger 3 lies flat across the next 3. Let finger 3 touch the high e to keep it quiet.'}},
   {key:'G',rootStr:0,rootName:'Low E string',chord:[0,-1,-3,-3,-3,0],
    scale:[[-3,-1,0],[-3,-1,0],[-3,-1],[-4,-3,-1],[-3,-2,0],[-3,-1,0]],
-   tip:'The full shape is a big stretch, so skip it for now. Lay one finger across the D, G and B strings: those 3 notes are already the whole chord.'},
+   fingers:[3,2,1,1,1,4],openFingers:[2,1,0,0,0,3],
+   tip:'A big stretch, even for large hands. The small hands version has the same 3 notes, so there is no need to force this one.',
+   small:{fingers:[null,null,1,1,1,null],tip:'Just finger 1, flat across the D, G and B strings. Those 3 notes are the whole chord.'}},
   {key:'E',rootStr:0,rootName:'Low E string',chord:[0,2,2,1,0,0],
    scale:[[-1,0,2],[-1,0,2],[-1,1,2],[-1,1,2],[0,2],[-1,0,2]],
-   tip:'This is your E-shape barre chord. First finger across all 6 strings, then the E shape in front of it.'},
+   fingers:[1,3,4,2,1,1],openFingers:[0,2,3,1,0,0],
+   tip:'This is your E-shape barre chord. Finger 1 lies across all 6 strings, with the E shape in front of it.',
+   small:{fingers:[null,null,3,2,1,1],tip:'Play only the top 4 strings. Finger 1 covers just the B and high e, which is much easier than a full barre.'}},
   {key:'D',rootStr:2,rootName:'D string',chord:[null,null,0,2,3,2],
    scale:[[0,2,3],[0,2],[-1,0,2],[-1,0,2],[0,2,3],[0,2,3]],
-   tip:'Only 4 strings. First finger on the D string root, then the D shape two frets above it.'},
+   fingers:[null,null,1,2,4,3],openFingers:[null,null,0,1,3,2],
+   tip:'Finger 1 is on the D string root, with the D shape two frets above it.',
+   small:{fingers:[null,null,null,1,3,2],tip:'Leave out the D string. This is the same grip as your open D chord, and it fits in 2 frets.'}},
 ];
 const STRING_PITCH=[4,9,2,7,11,4]; // Low E → high e, C=0
 const MAJOR_SCALES={
@@ -3231,9 +3249,12 @@ function shapeRootFret(key,shape,offsets){
   const r=(ROOT_PITCH[key]-STRING_PITCH[shape.rootStr]+12)%12;
   return r+Math.min(...offsets)<0?r+12:r;
 }
-function cagedChord(key,shape){
+function cagedChord(key,shape,size){
   const r=shapeRootFret(key,shape,shape.chord.filter(o=>o!==null));
-  return {shape,frets:shape.chord.map(o=>o===null?null:r+o),rootFret:r};
+  const frets=shape.chord.map(o=>o===null?null:r+o);
+  if(frets.includes(0)) return {shape,frets,fingers:shape.openFingers,open:true,tip:`This is the open ${key} chord you already know.`};
+  const v=size==='small'?shape.small:shape;
+  return {shape,frets:frets.map((f,i)=>v.fingers[i]===null?null:f),fingers:v.fingers,open:false,tip:v.tip};
 }
 function majorShape(key,shape){
   const r=shapeRootFret(key,shape,shape.scale.flat());
@@ -3247,22 +3268,49 @@ function majorShape(key,shape){
 
 function drawCagedSvg(key,c){
   const fretted=c.frets.filter(f=>f>0);
-  const hasOpen=c.frets.includes(0);
-  const start=hasOpen||Math.min(...fretted)===1?1:Math.min(...fretted);
-  const nF=4,sW=42,fH=44,x0=44,y0=46,W=x0+5*sW+26,H=y0+nF*fH+8;
+  const start=c.open||Math.min(...fretted)===1?1:Math.min(...fretted);
+  const nF=4,sW=42,fH=44,x0=44,y0=34,W=x0+5*sW+26,yN=y0+nF*fH+28,H=yN+10;
+  const X=si=>x0+si*sW, Y=f=>y0+(f-start+0.5)*fH;
   let svg=`<svg width="100%" viewBox="0 0 ${W} ${H}" style="display:block;margin:0 auto;max-width:320px;height:auto">`;
-  for(let i=0;i<6;i++) svg+=`<line x1="${x0+i*sW}" y1="${y0}" x2="${x0+i*sW}" y2="${y0+nF*fH}" stroke="var(--text3)" stroke-width="1.5"/>`;
-  for(let f=0;f<=nF;f++) svg+=`<line x1="${x0}" y1="${y0+f*fH}" x2="${x0+5*sW}" y2="${y0+f*fH}" stroke="var(--text3)" stroke-width="${f===0&&start===1?5:1}"/>`;
-  for(let f=0;f<nF;f++) svg+=`<text x="${x0-30}" y="${y0+(f+0.5)*fH+6}" text-anchor="middle" font-size="17" fill="var(--text2)" font-weight="600">${start+f}</text>`;
+  for(let i=0;i<6;i++) svg+=`<line x1="${X(i)}" y1="${y0}" x2="${X(i)}" y2="${y0+nF*fH}" stroke="var(--text3)" stroke-width="1.5"/>`;
+  for(let f=0;f<=nF;f++) svg+=`<line x1="${x0}" y1="${y0+f*fH}" x2="${X(5)}" y2="${y0+f*fH}" stroke="var(--text3)" stroke-width="${f===0&&start===1?5:1}"/>`;
+  for(let f=0;f<nF;f++) svg+=`<text x="${x0-30}" y="${Y(start+f)+6}" text-anchor="middle" font-size="17" fill="var(--text2)" font-weight="600">${start+f}</text>`;
+  // one finger holding several strings: a bar behind its dots
+  [1,2,3,4].forEach(n=>{
+    const on=c.fingers.map((g,i)=>g===n?i:-1).filter(i=>i>=0);
+    if(on.length>1) svg+=`<rect x="${X(on[0])-19}" y="${Y(c.frets[on[0]])-19}" width="${(on[on.length-1]-on[0])*sW+38}" height="38" rx="19" fill="var(--bg4)" stroke="var(--text3)" stroke-width="1"/>`;
+  });
   c.frets.forEach((f,si)=>{
-    const cx=x0+si*sW;
-    if(f===null){svg+=`<text x="${cx}" y="${y0-14}" text-anchor="middle" font-size="22" fill="var(--text2)">×</text>`;return;}
-    const cy=f===0?y0-22:y0+(f-start+0.5)*fH;
-    const note=majorNoteName(key,si,f), root=note===key;
-    svg+=`<circle cx="${cx}" cy="${cy}" r="18" fill="${root?'var(--amber)':'var(--bg3)'}" stroke="${root?'var(--amber)':'var(--green)'}" stroke-width="2"/>`;
-    svg+=`<text x="${cx}" y="${cy+6}" text-anchor="middle" font-size="18" fill="${root?'#0e0e0e':'var(--green)'}" font-weight="800">${note}</text>`;
+    const cx=X(si);
+    if(f===null){svg+=`<text x="${cx}" y="${y0-10}" text-anchor="middle" font-size="22" fill="var(--text2)">×</text>`;return;}
+    const note=majorNoteName(key,si,f), root=note===key, col=root?'var(--amber)':'var(--green)';
+    if(f===0) svg+=`<circle cx="${cx}" cy="${y0-17}" r="8" fill="none" stroke="${col}" stroke-width="2.5"/>`;
+    else{
+      svg+=`<circle cx="${cx}" cy="${Y(f)}" r="17" fill="${root?'var(--amber)':'var(--bg3)'}" stroke="${col}" stroke-width="2"/>`;
+      svg+=`<text x="${cx}" y="${Y(f)+7}" text-anchor="middle" font-size="21" fill="${root?'#0e0e0e':'var(--text)'}" font-weight="800">${c.fingers[si]}</text>`;
+    }
+    svg+=`<text x="${cx}" y="${yN}" text-anchor="middle" font-size="17" fill="${col}" font-weight="800">${note}</text>`;
   });
   return svg+'</svg>';
+}
+
+// Left hand with the palm facing you: thumb on the left, then fingers 1 to 4
+function drawHandSvg(){
+  const fingers=[[44,24,1],[68,12,2],[92,20,3],[116,40,4]];
+  let svg='<svg width="112" viewBox="0 0 146 158" style="flex-shrink:0;height:auto" role="img" aria-label="Left hand, fingers numbered 1 index to 4 little">';
+  svg+='<g fill="var(--bg4)"><rect x="42" y="80" width="96" height="74" rx="24"/><path d="M58 140 L20 92" stroke="var(--bg4)" stroke-width="25" stroke-linecap="round"/>';
+  fingers.forEach(([x,y])=>{svg+=`<rect x="${x}" y="${y}" width="22" height="${112-y}" rx="11"/>`;});
+  svg+='</g>';
+  fingers.forEach(([x,y,n])=>{svg+=`<circle cx="${x+11}" cy="${y+12}" r="11" fill="var(--bg3)" stroke="var(--green)" stroke-width="2"/><text x="${x+11}" y="${y+17}" text-anchor="middle" font-size="15" font-weight="800" fill="var(--text)">${n}</text>`;});
+  return svg+'</svg>';
+}
+const GUITAR_STRINGS=['Low E','A','D','G','B','high e'];
+let cagedSize='small';
+try{if(localStorage.getItem('fretflow_caged_size')==='full')cagedSize='full';}catch(e){}
+function setCagedSize(v){
+  cagedSize=v;
+  try{localStorage.setItem('fretflow_caged_size',v);}catch(e){}
+  renderShapeViews();
 }
 
 function renderShapeViews(){
@@ -3271,15 +3319,22 @@ function renderShapeViews(){
   document.getElementById('caged-key-picker').innerHTML=picker;
   document.getElementById('major-key-picker').innerHTML=picker;
 
-  const chords=CAGED_SHAPES.map(s=>cagedChord(key,s))
-    .sort((a,b)=>Math.min(...a.frets.filter(f=>f!==null))-Math.min(...b.frets.filter(f=>f!==null)));
+  ['small','full'].forEach(v=>document.getElementById('cg-'+v).classList.toggle('on',v===cagedSize));
+  document.getElementById('caged-hand').innerHTML=`<div class="card" style="display:flex;align-items:center;gap:14px;margin-bottom:14px">
+    ${drawHandSvg()}
+    <div style="font-size:15px;color:var(--text2);line-height:1.55">Left hand, palm facing you.<br>A bar joining dots means one finger holds those strings.<br>× means don't play that string.</div>
+  </div>`;
+  const low=c=>Math.min(...c.frets.filter(f=>f!==null));
+  // Sorted by the full shape so the order stays the same in both sizes
+  const chords=CAGED_SHAPES.map(s=>({c:cagedChord(key,s,cagedSize),at:low(cagedChord(key,s,'full'))}))
+    .sort((a,b)=>a.at-b.at).map(x=>x.c);
   document.getElementById('caged-shapes').innerHTML=chords.map(c=>{
-    const open=c.frets.includes(0);
+    const rootSi=c.frets.findIndex((f,si)=>f!==null&&majorNoteName(key,si,f)===key), rf=c.frets[rootSi];
     return `<div class="shape-card">
       <div class="penta-shape-title">${key} chord · ${c.shape.key} shape</div>
-      <div class="shape-card-sub">Root on ${c.shape.rootName}, ${c.rootFret?'fret '+c.rootFret:'open'}</div>
+      <div class="shape-card-sub">Root on ${GUITAR_STRINGS[rootSi]} string, ${rf?'fret '+rf:'open'}</div>
       ${drawCagedSvg(key,c)}
-      <div class="shape-card-tip">${open?`This is the open ${key} chord you already know.`:c.shape.tip}</div>
+      <div class="shape-card-tip">${c.tip}</div>
     </div>`;}).join('')+
     `<div style="padding:0 16px"><button class="amber-btn" onclick="openMajorScale()">See the ${key} major scale shapes →</button></div>`;
 
