@@ -196,6 +196,11 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .key-picker .chip.on{background:var(--amber);color:#0e0e0e;border-color:var(--amber);}
 #cg-small.on,#cg-full.on{background:var(--amber-dim);color:var(--amber);border-color:var(--amber);}
 .shape-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:16px;padding:16px;margin:0 16px 14px;}
+#caged-shapes,#major-shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:14px;padding:0 16px;align-items:start;}
+#caged-shapes .shape-card,#major-shapes .shape-card{margin:0;}
+#caged-shapes>.wide,#major-shapes>.wide{grid-column:1/-1;}
+#caged-hand .card{max-width:480px;}
+.update-bar{position:fixed;left:16px;right:16px;bottom:calc(var(--nav-h) + 12px);max-width:480px;margin:0 auto;z-index:200;padding:15px;border-radius:var(--radius);background:var(--amber);color:#0e0e0e;font-size:16px;font-weight:700;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,0.4);}
 .shape-card-sub{font-size:15px;color:var(--text2);margin-top:2px;margin-bottom:12px;}
 .shape-card-tip{font-size:16px;color:var(--text2);line-height:1.55;margin-top:12px;}
 /* THEORY */
@@ -3336,11 +3341,11 @@ function renderShapeViews(){
       ${drawCagedSvg(key,c)}
       <div class="shape-card-tip">${c.tip}</div>
     </div>`;}).join('')+
-    `<div style="padding:0 16px"><button class="amber-btn" onclick="openMajorScale()">See the ${key} major scale shapes →</button></div>`;
+    `<div class="wide"><button class="amber-btn" onclick="openMajorScale()">See the ${key} major scale shapes →</button></div>`;
 
   const shapes=CAGED_SHAPES.map(s=>majorShape(key,s)).sort((a,b)=>a.minF-b.minF);
   document.getElementById('major-shapes').innerHTML=`
-    <div class="shape-card">
+    <div class="shape-card wide">
       <div class="penta-shape-title">${key} major: ${scale.join(' ')}</div>
       <div class="shape-card-tip" style="margin-top:6px">Start with the E shape. Play from one amber dot up to the next, saying each note.</div>
     </div>`+shapes.map(m=>`<div class="shape-card">
@@ -3348,7 +3353,7 @@ function renderShapeViews(){
       <div class="shape-card-sub">${m.minF?`Frets ${m.minF}–${m.maxF}`:`Open to fret ${m.maxF}`} · root on ${m.shape.rootName}, fret ${m.rootFret}</div>
       ${drawPentaSvg(m)}
     </div>`).join('')+
-    `<div style="padding:0 16px"><button class="amber-btn" onclick="openCaged()">See the ${key} chord in these 5 places →</button></div>`;
+    `<div class="wide"><button class="amber-btn" onclick="openCaged()">See the ${key} chord in these 5 places →</button></div>`;
 }
 function pickShapeKey(k){
   shapeKey=k;
@@ -4020,6 +4025,45 @@ renderShapeViews();
 renderTheory();
 initGame();
 initTests();
+
+// ── KEEP THE APP UP TO DATE ─────────────────────────────────
+// Browsers can hold on to an old copy, and an open tab never refreshes itself. So ask the server
+// when this file last changed. Newer: reload straight away if the app was only just opened,
+// otherwise show a button, so a running timer or chat is never lost.
+(function(){
+  if(!location.protocol.startsWith('http')) return;
+  const mine=Date.parse(document.lastModified), url=location.pathname;
+  let touched=false, checking=false, lastCheck=0;
+  ['pointerdown','keydown'].forEach(e=>addEventListener(e,()=>{touched=true;},{once:true,capture:true}));
+  async function update(stamp){
+    try{sessionStorage.setItem('fretflow_updated_to',stamp);}catch(e){}
+    try{await fetch(url,{cache:'reload'});}catch(e){}
+    location.reload();
+  }
+  async function check(){
+    if(checking||Date.now()-lastCheck<60000||document.querySelector('.update-bar')) return;
+    checking=true; lastCheck=Date.now();
+    try{
+      const res=await fetch(url,{method:'HEAD',cache:'no-store'});
+      const stamp=res.ok&&res.headers.get('Last-Modified');
+      if(stamp&&Date.parse(stamp)>mine+1000){
+        let tried=null; try{tried=sessionStorage.getItem('fretflow_updated_to');}catch(e){}
+        if(!touched&&performance.now()<8000&&tried!==stamp) update(stamp);
+        else{
+          const b=document.createElement('button');
+          b.className='update-bar'; b.textContent='New version ready. Tap to update';
+          b.onclick=()=>update(stamp);
+          document.body.appendChild(b);
+        }
+      }
+    }catch(e){}
+    checking=false;
+  }
+  check();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)check();});
+  addEventListener('focus',check);
+  setInterval(()=>{if(!document.hidden)check();},300000);
+})();
 </script>
 </body>
 </html>
