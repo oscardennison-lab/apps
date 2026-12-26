@@ -228,6 +228,34 @@ body.light .log-form input{color-scheme:light;}
 #caged-shapes .shape-card,#major-shapes .shape-card{margin:0;}
 #caged-shapes>.wide,#major-shapes>.wide{grid-column:1/-1;}
 #caged-hand .card{max-width:480px;}
+body:not(.show-more) .adv{display:none!important;}
+/* chord builder and root note drill */
+.practice-body{padding:0 16px;max-width:640px;margin:0 auto;}
+.build-types{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;}
+.build-title{font-size:40px;font-weight:700;color:var(--amber);letter-spacing:-1px;line-height:1.1;}
+.build-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-bottom:10px;}
+.build-note{height:56px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg2);color:var(--text);font-size:19px;font-weight:700;cursor:pointer;line-height:1.1;}
+.build-note small{display:block;font-size:12px;font-weight:500;color:var(--text2);}
+.build-note.on{background:var(--amber);border-color:var(--amber);color:#0e0e0e;}
+.build-note.right{background:var(--green);border-color:var(--green);color:#0e0e0e;}
+.build-note.wrong{border:2px solid #d9534f;color:#d9534f;}
+.build-note.on small,.build-note.right small{color:#0e0e0e;}
+.build-help{font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:12px;}
+.build-fb{padding:12px 14px;margin-bottom:12px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg2);font-size:16px;line-height:1.55;color:var(--text);}
+.build-fb.good{border-color:var(--green);background:var(--green-dim);}
+.build-fb.bad{border-color:#d9534f;}
+.build-count{margin-top:6px;}
+.build-score{text-align:center;font-size:15px;color:var(--text2);margin-top:14px;min-height:20px;}
+.amber-btn:disabled{opacity:0.4;cursor:default;}
+.roots-table{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:14px;}
+.roots-table td{text-align:center;vertical-align:middle;padding:0;}
+.roots-table .roots-fret{font-size:14px;color:var(--text2);padding-bottom:6px;}
+.roots-table .roots-str{font-size:14px;font-weight:600;color:var(--text2);text-align:left;}
+.roots-table .roots-cell,.roots-table .roots-open{height:56px;border-right:2px solid var(--bg4);background:linear-gradient(var(--text3),var(--text3)) center/100% 2px no-repeat;}
+.roots-table .roots-open{border-right:5px solid var(--text2);}
+.roots-dot{width:34px;height:34px;max-width:92%;border-radius:50%;border:1.5px solid var(--text3);background:var(--bg3);color:var(--text);font-size:15px;font-weight:700;padding:0;cursor:pointer;}
+.roots-dot.right{background:var(--green);border-color:var(--green);color:#0e0e0e;}
+.roots-dot.wrong{border-color:#d9534f;color:#d9534f;}
 .update-bar{position:fixed;left:16px;right:16px;bottom:calc(var(--nav-h) + 12px);max-width:480px;margin:0 auto;z-index:200;padding:15px;border-radius:var(--radius);background:var(--amber);color:#0e0e0e;font-size:16px;font-weight:700;border:none;cursor:pointer;box-shadow:0 4px 20px rgba(0,0,0,0.4);}
 .shape-card-sub{font-size:15px;color:var(--text2);margin-top:2px;margin-bottom:12px;}
 .shape-card-tip{font-size:16px;color:var(--text2);line-height:1.55;margin-top:12px;}
@@ -419,17 +447,19 @@ body.light .log-form input{color-scheme:light;}
     <div class="section-label">Tip of the day</div>
     <div class="card"><div style="font-size:16px;color:var(--text);line-height:1.65" id="daily-tip"></div></div>
   </div>
+  <div style="padding:16px"><button class="ghost-btn more-btn" style="width:100%" onclick="toggleMore()"></button></div>
 </div>
 
 <!-- SONGS -->
 <div class="panel" id="p-songs">
   <div class="page-header"><div class="page-title">Songs</div><div class="page-sub">Tap to set as current song</div></div>
   <div class="filter-row">
-    <button class="filter-tab on" onclick="filterSongs('all',this)">All</button>
+    <button class="filter-tab on" onclick="filterSongs('mine',this)">My barre chords</button>
+    <button class="filter-tab" onclick="filterSongs('all',this)">All</button>
     <button class="filter-tab" onclick="filterSongs('beginner',this)">Beginner</button>
     <button class="filter-tab" onclick="filterSongs('intermediate',this)">Intermediate</button>
     <button class="filter-tab" onclick="filterSongs('open',this)">Open chords</button>
-    <button class="filter-tab" onclick="filterSongs('barre',this)">Barre</button>
+    <button class="filter-tab" onclick="filterSongs('barre',this)">Some barre</button>
   </div>
   <div style="padding:0 16px" id="song-list"></div>
 </div>
@@ -439,20 +469,20 @@ body.light .log-form input{color-scheme:light;}
   <div class="page-header"><div class="page-title">Chords and fretboard</div></div>
   <div class="filter-row" style="overflow-x:auto;scrollbar-width:none">
     <button class="filter-tab on" onclick="switchChordView('notes',this)">By note</button>
-    <button class="filter-tab" onclick="switchChordView('caged',this)">CAGED</button>
+    <button class="filter-tab adv" onclick="switchChordView('caged',this)">CAGED</button>
     <button class="filter-tab" onclick="switchChordView('chords',this)">Open</button>
     <button class="filter-tab" onclick="switchChordView('barre',this)">Barre</button>
-    <button class="filter-tab" onclick="switchChordView('explorer',this)">Explorer</button>
-    <button class="filter-tab" onclick="switchChordView('sevenths',this)">7th</button>
-    <button class="filter-tab" onclick="switchChordView('sus',this)">Sus</button>
-    <button class="filter-tab" onclick="switchChordView('extended',this)">Extended</button>
-    <button class="filter-tab" onclick="switchChordView('slash',this)">Slash</button>
-    <button class="filter-tab" onclick="switchChordView('triads',this)">Triads</button>
+    <button class="filter-tab adv" onclick="switchChordView('explorer',this)">Explorer</button>
+    <button class="filter-tab adv" onclick="switchChordView('sevenths',this)">7th</button>
+    <button class="filter-tab adv" onclick="switchChordView('sus',this)">Sus</button>
+    <button class="filter-tab adv" onclick="switchChordView('extended',this)">Extended</button>
+    <button class="filter-tab adv" onclick="switchChordView('slash',this)">Slash</button>
+    <button class="filter-tab adv" onclick="switchChordView('triads',this)">Triads</button>
     <button class="filter-tab" onclick="switchChordView('fretboard',this)">Fretboard</button>
   </div>
   <div id="cv-notes">
     <div style="padding:0 16px">
-      <div style="padding:10px 0 6px;font-size:15px;color:var(--text2);line-height:1.6">Pick a note to see every chord built on it: open, 7th, sus, extended, slash, triads and barre shapes.</div>
+      <div style="padding:10px 0 6px;font-size:15px;color:var(--text2);line-height:1.6">Pick a note to see the chords built on it.</div>
       <div id="note-picker" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:6px"></div>
       <div id="note-chords"></div>
     </div>
@@ -554,6 +584,7 @@ body.light .log-form input{color-scheme:light;}
       <div style="display:flex;align-items:center;gap:5px;font-size:15px;color:var(--text2)"><div style="width:10px;height:10px;border-radius:50%;background:var(--green-dim);border:0.5px solid var(--green)"></div>Pentatonic</div>
     </div>
   </div>
+  <div style="padding:16px"><button class="ghost-btn more-btn" style="width:100%" onclick="toggleMore()"></button></div>
 </div>
 
 <!-- STRUM -->
@@ -652,9 +683,9 @@ body.light .log-form input{color-scheme:light;}
 <div class="panel" id="p-penta">
   <div class="page-header">
     <div class="page-title">Scale shapes</div>
-    <div class="page-sub">5 positions up the neck</div>
+    <div class="page-sub">A minor pentatonic</div>
   </div>
-  <div class="filter-row">
+  <div class="filter-row adv">
     <button class="filter-tab on" id="sv-tab-penta" onclick="switchScaleView('penta')">A minor pentatonic</button>
     <button class="filter-tab" id="sv-tab-major" onclick="switchScaleView('major')">Major scale</button>
   </div>
@@ -666,19 +697,20 @@ body.light .log-form input{color-scheme:light;}
     <div id="major-shapes"></div>
   </div>
   <div id="sv-penta">
-  <div style="padding:0 16px;margin-bottom:12px;font-size:15px;color:var(--text2);line-height:1.6">
+  <div class="adv" style="padding:0 16px;margin-bottom:12px;font-size:15px;color:var(--text2);line-height:1.6">
     These are <strong style="color:var(--text)">your exact 5 shapes</strong> from the photo — A minor pentatonic. Amber dots are root notes (A). Learn to connect them and you can solo anywhere on the neck.
   </div>
   <div id="penta-shapes-list"></div>
-  <div style="padding:0 16px;margin-bottom:16px">
+  <div class="adv" style="padding:0 16px;margin-bottom:16px">
     <div style="background:var(--amber-dim);border:0.5px solid var(--amber);border-radius:var(--radius);padding:12px 14px;font-size:15px;color:var(--amber);line-height:1.6">
       <strong>How they connect:</strong> Shape 1 ends where Shape 2 begins. Play the last note of Shape 1, then the first note of Shape 2 on the next string. Link them all and you cover the entire neck.
     </div>
   </div>
-  <div style="padding:0 16px">
+  <div class="adv" style="padding:0 16px">
     <button class="amber-btn" onclick="quickAsk('Explain how the 5 shapes of the A minor pentatonic scale connect across the neck and how to practice linking them together.')">Ask coach to explain →</button>
   </div>
   </div>
+  <div style="padding:16px"><button class="ghost-btn more-btn" style="width:100%" onclick="toggleMore()"></button></div>
 </div>
 
 <!-- THEORY -->
@@ -693,6 +725,7 @@ body.light .log-form input{color-scheme:light;}
   </div>
   <div id="thview-learn">
     <div id="theory-list"></div>
+    <div style="padding:16px"><button class="ghost-btn more-btn" style="width:100%" onclick="toggleMore()"></button></div>
   </div>
   <div id="thview-quiz" style="display:none;padding:16px 16px 32px">
     <div id="quiz-container"></div>
@@ -700,7 +733,23 @@ body.light .log-form input{color-scheme:light;}
 </div>
 
 <!-- FRETBOARD GAME -->
+<div class="panel" id="p-build">
+  <div class="page-header">
+    <div class="page-title">Chord builder</div>
+    <div class="page-sub">Count the frets, find the three notes</div>
+  </div>
+  <div class="practice-body" id="build-body"></div>
+</div>
+
 <div class="panel" id="p-game">
+  <div class="page-header">
+    <div class="page-title">Root notes</div>
+    <div class="page-sub">The notes that name your barre chords</div>
+  </div>
+  <div class="practice-body" id="roots-body"></div>
+  <div style="padding:16px"><button class="ghost-btn more-btn" style="width:100%" onclick="toggleMore()"></button></div>
+
+  <div class="adv">
   <div class="page-header">
     <div class="page-title">Note finder</div>
     <div class="page-sub">Find the note on the fretboard</div>
@@ -739,17 +788,22 @@ body.light .log-form input{color-scheme:light;}
     <button class="amber-btn" onclick="nextGameNote()" style="flex:2">Next note →</button>
     <button class="ghost-btn" onclick="resetGame()">Reset</button>
   </div>
+  </div>
 </div>
 
 <!-- TRAINER -->
 <div class="panel" id="p-trainer">
   <div class="page-header">
     <div class="page-title">Trainer</div>
-    <div class="page-sub">Count clean changes in 60 seconds</div>
+    <div class="page-sub">Only count a change if every string rings clean</div>
   </div>
 
   <!-- CHORD PICKER -->
   <div class="chord-picker" id="tr-picker">
+    <div style="display:flex;gap:6px;margin-bottom:14px">
+      <button class="fb-btn on" id="trset-barre" onclick="setTrainerSet('barre')">My barre chords</button>
+      <button class="fb-btn" id="trset-mixed" onclick="setTrainerSet('mixed')">Open and barre</button>
+    </div>
     <div class="section-label">Pick chord A <span style="color:var(--amber)">(amber)</span></div>
     <div class="chord-pick-grid" id="cpick-a"></div>
     <div class="section-label" style="margin-top:14px">Pick chord B <span style="color:var(--green)">(green)</span></div>
@@ -801,7 +855,7 @@ body.light .log-form input{color-scheme:light;}
       <button id="tr-tap-btn" onclick="tapChange()" style="width:100%;padding:22px;border-radius:16px;background:var(--bg2);border:2px solid var(--amber);color:var(--amber);font-size:18px;font-weight:700;cursor:pointer;letter-spacing:0.02em;-webkit-tap-highlight-color:transparent">
         Changed chord ✓
       </button>
-      <div style="text-align:center;font-size:16px;color:var(--text3);margin-top:8px">Tap every time you switch</div>
+      <div style="text-align:center;font-size:16px;color:var(--text3);margin-top:8px">Tap after each clean change. Slow is fine</div>
     </div>
 
     <!-- live counters -->
@@ -1042,8 +1096,11 @@ body.light .log-form input{color-scheme:light;}
   <button class="nav-btn" onclick="showPanel('plan',this)">
     <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>Plan
   </button>
+  <button class="nav-btn" onclick="showPanel('build',this)">
+    <svg viewBox="0 0 24 24"><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="8.5" y="3" width="7" height="7" rx="1.5"/></svg>Build
+  </button>
   <button class="nav-btn" onclick="showPanel('game',this)">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>Game
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 12h8M12 8v8"/></svg>Notes
   </button>
   <button class="nav-btn" onclick="showPanel('penta',this)">
     <svg viewBox="0 0 24 24"><path d="M3 18h18M3 12h12M3 6h8"/></svg>Scales
@@ -1142,6 +1199,35 @@ const SONGS=[
     strum:{pattern:"Fingerpicked arpeggio",beats:["D","U","D","U","D","U","D","U"],lbls:["1","+","2","+","3","+","4","+"],bpm:74,feel:"The intro is fingerpicked — thumb on bass strings, fingers on 1st/2nd/3rd. Strumming the chords works well for practice."},
     structure:"Intro/Verse: Bm F# A E | G D Em F#",
     tip:"Bm (fret 2) and F# (fret 2 E-shape) are both barre chords — this song is great barre chord practice. Take it slow.",
+  },
+  // Songs that use only the 15 everyday barre chords (mine:true)
+  {
+    title:"All Along the Watchtower",artist:"Jimi Hendrix",
+    chords:["C#m","B","A"],level:"beginner",tags:["barre"],mine:true,prog:0,
+    strum:{pattern:"D D D DU",beats:["D","—","D","—","D","—","D","U"],lbls:["1","+","2","+","3","+","4","+"],bpm:60,feel:"Start at 60, much slower than the record. Two beats on each chord."},
+    structure:"Whole song: C#m B A B (two beats each, repeat)",
+    tip:"Start here. C#m to B is a slide down two frets on the A string. Hendrix tuned down half a step, so yours will sound slightly higher than the record.",
+  },
+  {
+    title:"Hey Joe",artist:"Jimi Hendrix",
+    chords:["C","G","D","A","E"],level:"beginner",tags:["barre"],mine:true,prog:0,
+    strum:{pattern:"D D D D",beats:["D","—","D","—","D","—","D","—"],lbls:["1","+","2","+","3","+","4","+"],bpm:60,feel:"Slow down strums. Two beats each on C, G, D and A, then stay on E for two full bars."},
+    structure:"Whole song: C G | D A | E | E (repeat)",
+    tip:"Look at the frets: C and G are both at fret 3, D and A both at fret 5, then E at fret 7. You work your way up the neck. The long E gives your hand a rest.",
+  },
+  {
+    title:"Stand By Me (barre)",artist:"Ben E. King",
+    chords:["A","F#m","D","E"],level:"beginner",tags:["barre"],mine:true,prog:0,
+    strum:{pattern:"D D D DU",beats:["D","—","D","—","D","—","D","U"],lbls:["1","+","2","+","3","+","4","+"],bpm:70,feel:"Steady and relaxed. You get two bars on most chords, so there is time to move."},
+    structure:"Whole song: A A | F#m F#m | D E | A A (one bar each, repeat)",
+    tip:"This is the original key. A to F#m stays on the low E string: slide from fret 5 to fret 2 and lift your middle finger.",
+  },
+  {
+    title:"Let It Be",artist:"The Beatles",
+    chords:["C","G","Am","F"],level:"beginner",tags:["barre"],mine:true,prog:0,
+    strum:{pattern:"D D D D",beats:["D","—","D","—","D","—","D","—"],lbls:["1","+","2","+","3","+","4","+"],bpm:60,feel:"One strum on every beat, two beats on each chord."},
+    structure:"Verse: C G | Am F | C G | F C   Chorus: Am G | F C | C G | F C",
+    tip:"A simple version without the quick passing chords. F at fret 1 is the hardest barre here, so practise G to F slowly first.",
   },
 ];
 
@@ -1258,15 +1344,22 @@ function toggleTheme(){
 }
 (function(){try{if(localStorage.getItem('ff_theme')==='light')document.body.classList.add('light');}catch(e){}})();
 
+// Basics view: advanced sections stay hidden until asked for
+let showMore=false;
+try{showMore=localStorage.getItem('fretflow_show_more')==='1';}catch(e){}
+document.body.classList.toggle('show-more',showMore);
+
 function showPanel(id,el){
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
   document.getElementById('p-'+id).classList.add('active');
   el.classList.add('active');
+  el.scrollIntoView({inline:'center',block:'nearest'});
   if(id==='home')renderHome();
   if(id==='plan')renderPlan();
   if(id==='year')renderYear();
-  if(id==='game')renderGameBoard();
+  if(id==='game'){renderGameBoard();renderRoots();}
+  if(id==='build')renderBuild();
 }
 function renderHome(){
   const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1398,8 +1491,16 @@ function deleteLogDay(){
 // a tab left open overnight moves on to the new day
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderHome();});
 
-function renderSongs(filter='all'){
+let songFilter='mine';
+function filterSongs(f,el){
+  document.querySelectorAll('#p-songs .filter-tab').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  renderSongs(f);
+}
+function renderSongs(filter=songFilter){
+  songFilter=filter;
   let list=SONGS;
+  if(filter==='mine')list=SONGS.filter(s=>s.mine);
   if(filter==='beginner')list=SONGS.filter(s=>s.level==='beginner');
   if(filter==='intermediate')list=SONGS.filter(s=>s.level==='intermediate');
   if(filter==='open')list=SONGS.filter(s=>s.tags.includes('open'));
@@ -1411,7 +1512,8 @@ function renderSongs(filter='all'){
     const strum=s.strum;
     // chord diagrams
     const chordDiagrams=s.chords.map(cname=>{
-      const cd=SONG_CHORDS[cname];
+      const bc=s.mine&&everydayBarre(cname);
+      const cd=bc?{barre:true,barreShape:bc.shape,fret:bc.fret,label:`${bc.label}, fret ${bc.fret}`}:SONG_CHORDS[cname];
       if(!cd) return `<div class="song-chord-item"><div class="song-chord-name">${cname}</div><div class="song-chord-label">—</div></div>`;
       const svg=drawChordSvg(cd.dots,cd.open,cd.mute,cd.barre,cd.barreShape,cd.fret);
       return `<div class="song-chord-item">${svg}<div class="song-chord-name">${cname}</div><div class="song-chord-label">${cd.label||''}</div></div>`;
@@ -1487,6 +1589,8 @@ function setAndLearnSong(i){
   save();
   renderSongs();
   renderHome();
+  renderDailyPlan();
+  if(SONGS[i].mine){toggleSongExpand(i);return;} // everything needed is already on the card
   askCoach(`Tell me how to learn "${SONGS[i].title}" by ${SONGS[i].artist} step by step. I know open chords and am working on barre chords. Break it into verse, chorus and any tricky bits. Chords: ${SONGS[i].chords.join(', ')}.`);
   showPanel('coach',document.querySelectorAll('.nav-btn')[4]);
   document.querySelectorAll('.nav-btn').forEach((b,j)=>b.classList.toggle('active',j===4));
@@ -1931,6 +2035,9 @@ function openExplorerPositionDetail(pi,ch){
 }
 
 
+// In the basics view, only plain major and minor open chords
+function basicOpen(){return showMore?OPEN_CHORDS:OPEN_CHORDS.filter(c=>c.type==='Open');}
+let renderOpenGrid=()=>{};
 function renderChordGrids(){
   const makeDetailCard=(c)=>`
     <div class="chord-card" onclick="openChordDetail(${JSON.stringify(c).replace(/"/g,'&quot;')})">
@@ -1939,7 +2046,8 @@ function renderChordGrids(){
       <div class="chord-type-sm">${c.type}</div>
       ${c.note?`<div style="font-size:13px;color:var(--text3);text-align:center;padding:2px 4px;line-height:1.3">${c.note}</div>`:''}
     </div>`;
-  document.getElementById('open-chord-grid').innerHTML=OPEN_CHORDS.map(makeDetailCard).join('');
+  renderOpenGrid=()=>{document.getElementById('open-chord-grid').innerHTML=basicOpen().map(makeDetailCard).join('');};
+  renderOpenGrid();
   document.getElementById('seventh-chord-grid').innerHTML=SEVENTH_CHORDS.map(makeDetailCard).join('');
   document.getElementById('sus-chord-grid').innerHTML=SUS_CHORDS.map(makeDetailCard).join('');
   document.getElementById('extended-chord-grid').innerHTML=EXTENDED_CHORDS.map(makeDetailCard).join('');
@@ -1964,7 +2072,7 @@ function renderNoteView(){
       ${c.note?`<div style="font-size:13px;color:var(--text3);text-align:center;padding:2px 4px;line-height:1.3">${c.note}</div>`:''}
     </div>`;
   const r=currentNoteRoot;
-  const groups=[
+  const groups=!showMore?[['Open chords',basicOpen()]]:[
     ['Open chords',OPEN_CHORDS],['7th chords',SEVENTH_CHORDS],['Sus chords',SUS_CHORDS],
     ['Extended chords',EXTENDED_CHORDS],['Slash chords',SLASH_CHORDS],['Triads (strings 1-3)',TRIAD_CHORDS],
   ];
@@ -1979,6 +2087,7 @@ function renderNoteView(){
   const barres=[];
   if(eFret>0){barres.push([r,eFret,'emaj','E shape']);barres.push([r+'m',eFret,'emin','Em shape']);}
   if(aFret>0){barres.push([r,aFret,'amaj','A shape']);barres.push([r+'m',aFret,'amin','Am shape']);}
+  if(!showMore) barres.splice(0,barres.length,...barres.filter(([nm,,sh])=>EVERYDAY_BARRES[sh].includes(nm)));
   if(barres.length){
     html+=`<div class="section-label">Barre chords</div><div class="chord-grid" style="margin-bottom:12px">`+barres.map(([nm,f,sh,lbl])=>{
       const data=buildBarreChordData(nm,f,sh);
@@ -2696,7 +2805,7 @@ const BARRE_FOCUS=[
   {key:'E',label:'E and Em shapes',root:'Low E',major:'E shape',minor:'Em shape'},
   {key:'A',label:'A and Am shapes',root:'A string',major:'A shape',minor:'Am shape'},
 ];
-let daily={shape:1,barre:'E',shapeSince:null,barreSince:null,date:null,done:[false,false,false,false,false],weeklyTest:null};
+let daily={shape:1,barre:'E',shapeSince:null,barreSince:null,date:null,done:[false,false,false,false],weeklyTest:null};
 function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
 function daysSince(ds){if(!ds)return 0;const [y,m,d]=ds.split('-').map(Number);return Math.floor((new Date().setHours(0,0,0,0)-new Date(y,m-1,d).getTime())/86400000);}
 function loadDaily(){
@@ -2704,19 +2813,18 @@ function loadDaily(){
   const t=todayStr();
   if(!daily.shapeSince)daily.shapeSince=t;
   if(!daily.barreSince)daily.barreSince=t;
-  if(daily.date!==t){daily.date=t;daily.done=[false,false,false,false,false];saveDaily();}
+  // a saved list of another length is from an older plan, so its ticks no longer match
+  if(daily.date!==t||daily.done.length!==4){daily.date=t;daily.done=[false,false,false,false];saveDaily();}
 }
 function saveDaily(){try{localStorage.setItem('fretflow_daily',JSON.stringify(daily));}catch(e){}}
 
 function dailyTasks(){
-  const sh=daily.shape, bf=BARRE_FOCUS.find(b=>b.key===daily.barre);
-  const shapeText=sh===1?'Shape 1':`Shape ${sh}, then join it to Shape ${sh-1}`;
+  const bf=BARRE_FOCUS.find(b=>b.key===daily.barre), [a,b]=todaysPair().map(pretty), cur=SONGS[state.currentSong];
   return [
-    {mins:5,title:'Root notes',desc:`Note Finder on the ${bf.root==='Low E'?'Low E':'A'} string. Say each note aloud as you find it.`,go:'roots'},
-    {mins:10,title:`Pentatonic — ${shapeText}`,desc:'Up and down slowly at 60 BPM, saying every note name. Eyes closed once it feels solid.',go:'shape'},
-    {mins:8,title:`Barre chords — ${bf.label}`,desc:`Move the ${bf.major} and ${bf.minor} up the neck, naming the root on the ${bf.root} each time. Finish with 2 min in the Trainer.`,go:'barre'},
-    {mins:5,title:'Improvise',desc:`Use only ${sh===1?'Shape 1':'Shapes 1–'+sh} over an A minor backing track. Start and end on A.`,go:'shape'},
-    {mins:2,title:'Test Me',desc:'One theory quiz round.',go:'quiz'},
+    {mins:5,title:'Root notes',desc:`Find the notes on the ${bf.root==='Low E'?'low E':'A'} string. Say each one aloud.`,go:'roots'},
+    {mins:5,title:'Chord builder',desc:'Count the frets and pick the three notes. Take your time on each one.',go:'build'},
+    {mins:10,title:'Barre chord changes',desc:`${a} to ${b} for 5 minutes, then G to C. Play one chord, check every string rings, then change slowly. Speed does not matter.`,go:'changes'},
+    {mins:10,title:'Play a song',desc:cur&&cur.mine?`${cur.title}. Go slower than feels natural and keep every chord clean.`:'Pick one that uses only your barre chords. Watchtower is a good first one.',go:'song'},
   ];
 }
 
@@ -2727,9 +2835,16 @@ function goPanel(id){
 function dailyGo(where){
   if(where==='roots'){
     goPanel('game');
-    const v=daily.barre==='E'?'E6':'A';
-    const b=[...document.querySelectorAll('.game-settings .fb-btn')].find(x=>(x.getAttribute('onclick')||'').includes(`'${v}'`));
-    if(b)setGameStr(v,b);
+    setRootStr(daily.barre);
+  } else if(where==='build'){
+    goPanel('build');
+  } else if(where==='changes'){
+    openTrainerPair(...todaysPair());
+  } else if(where==='song'){
+    goPanel('songs');
+    filterSongs('mine',document.querySelector('#p-songs .filter-tab'));
+    const i=state.currentSong;
+    if(SONGS[i]&&SONGS[i].mine){toggleSongExpand(i);document.getElementById('sc-'+i).scrollIntoView({block:'start'});}
   } else if(where==='shape'){
     goPanel('penta');
     switchScaleView('penta');
@@ -2767,7 +2882,7 @@ function renderDailyPlan(){
   <div style="padding:16px 16px 8px;display:flex;align-items:center;justify-content:space-between">
     <div>
       <div style="font-size:22px;font-weight:600;color:var(--text);letter-spacing:-0.3px">Today's 30 minutes</div>
-      <div style="font-size:15px;color:var(--text2);margin-top:3px">Shapes · roots · barre chords</div>
+      <div style="font-size:15px;color:var(--text2);margin-top:3px">Know the notes, build the chord, play the song</div>
     </div>
     <div style="text-align:right">
       <div style="font-size:20px;font-weight:700;color:var(--green)">${doneMins}/30</div>
@@ -2779,11 +2894,12 @@ function renderDailyPlan(){
   <div style="margin:0 16px 12px;text-align:center" class="card" id="dp-timer"></div>
 
   <div style="margin:0 16px 12px" class="card">
-    <div class="section-label">Shape of the week</div>
+    <div class="adv"><div class="section-label">Shape of the week</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${[1,2,3,4,5].map(n=>pill(daily.shape===n,'Shape '+n,`setDailyShape(${n})`)).join('')}</div>
     <div style="font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:${daily.shape<5?'10px':'0'}">Day ${shapeDays+1} on Shape ${daily.shape}. ${shapeDays>=13?'Two weeks in — if you can play it eyes closed and name every note, move on.':'Move on when you can play it eyes closed and name every note.'}</div>
     ${daily.shape<5?`<button class="ghost-btn" style="width:100%" onclick="nextDailyShape()">I've got Shape ${daily.shape} cold → start Shape ${daily.shape+1}</button>`:''}
-    <div class="section-label" style="margin-top:14px">Barre focus</div>
+    <div style="height:14px"></div></div>
+    <div class="section-label">Barre focus</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">${BARRE_FOCUS.map(b=>pill(daily.barre===b.key,b.label,`setDailyBarre('${b.key}')`)).join('')}</div>
     <div style="font-size:14px;color:var(--text2);line-height:1.5">Day ${barreDays+1} on ${BARRE_FOCUS.find(b=>b.key===daily.barre).label}. ${barreDays>=13?'Two weeks done — time to switch.':'Switch after about two weeks.'}</div>
   </div>
@@ -2799,11 +2915,11 @@ function renderDailyPlan(){
         <button onclick="dailyGo('${t.go}')" style="flex-shrink:0;padding:6px 12px;border-radius:20px;border:0.5px solid var(--amber);background:var(--amber-dim);color:var(--amber);font-size:13px;cursor:pointer">Open</button>
       </div>`).join('')}
   </div></div>
-  <div style="padding:0 16px;margin-bottom:8px;font-size:13px;color:var(--text3);text-align:center">${doneCount===5?'All done. Great work! Add your minutes to the practice log on Home.':'Slow and correct beats fast and sloppy. Miss a note? Drop 10 BPM.'}</div>
+  <div style="padding:0 16px;margin-bottom:8px;font-size:13px;color:var(--text3);text-align:center">${doneCount===tasks.length?'All done. Great work! Add your minutes to the practice log on Home.':'One thing at a time. Slow and clean first, and speed will come.'}</div>
 
   <div style="margin:0 16px 20px;background:${testDue?'var(--amber-dim)':'var(--bg2)'};border:0.5px solid ${testDue?'var(--amber)':'var(--border)'};border-radius:var(--radius);padding:12px 14px">
     <div style="font-size:15px;font-weight:600;color:${testDue?'var(--amber)':'var(--text)'};margin-bottom:4px">Weekly self-test ${testDue?'· due':'· done '+(testDays===0?'today':testDays+' day'+(testDays===1?'':'s')+' ago')}</div>
-    <div style="font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:10px">Pick a key (say G). Find the root on the Low E and A strings, play the major and minor barre chords, then play Shape 1 in that key.</div>
+    <div style="font-size:14px;color:var(--text2);line-height:1.5;margin-bottom:10px">Pick a key (say G). Find the root on the Low E and A strings, play the major and minor barre chords, then say the three notes in each.</div>
     <button class="ghost-btn" style="width:100%" onclick="markWeeklyTest()">${testDue?'Mark this week\'s test done':'Done again today'}</button>
   </div>`;
   renderDailyTimer();
@@ -2872,7 +2988,7 @@ function renderDailyTimer(){
   const liveMins=doneMins+(started?(t.mins*60-left)/60:0);
   const bar=document.getElementById('dp-bar'); if(bar)bar.style.width=Math.min(100,liveMins/30*100)+'%';
   el.innerHTML=`
-    <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">${started?'Now':'Up next'} · task ${i+1} of 5</div>
+    <div style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px">${started?'Now':'Up next'} · task ${i+1} of ${tasks.length}</div>
     <div style="font-size:16px;font-weight:600;color:var(--text);margin-bottom:6px">${t.title}</div>
     <div class="ptimer-display${dpTimer.running?' running':''}">${dpFmt(left)}</div>
     <div class="ptimer-btns">
@@ -3238,7 +3354,7 @@ function togglePentaShape(i){
 }
 
 function renderPentaShapes(){
-  document.getElementById('penta-shapes-list').innerHTML=PENTA_SHAPES.map((sh,i)=>`
+  document.getElementById('penta-shapes-list').innerHTML=(showMore?PENTA_SHAPES:PENTA_SHAPES.slice(0,1)).map((sh,i)=>`
     <div class="penta-shape-card" id="psh-${i}" onclick="togglePentaShape(${i})">
       <div class="penta-shape-header">
         <div>
@@ -3449,20 +3565,26 @@ function openMajorScale(key){
 const THEORY_TOPICS=[
   {
     title:'How major chords are built',
-    icon:'🎵',
-    body:`Every major chord uses 3 notes called a <span class="theory-highlight">triad</span> — the 1st, 3rd and 5th notes of a major scale.<br><br>
-G major scale: G A B C D E F# G<br>
-Count: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;1 2 3 4 5 6 7 8<br><br>
-So <strong style="color:var(--text)">G major chord = G (1) + B (3) + D (5)</strong><br><br>
-That's why those 3 notes always appear somewhere in a G chord shape on the fretboard — some strings just double them at different octaves.`
+    icon:'🎵',basic:true,
+    body:`A major chord is three notes. You find them by counting frets:<br><br>
+1. Start on the note the chord is named after.<br>
+2. Count up <span class="theory-highlight">4 frets</span>.<br>
+3. From there, count up <span class="theory-highlight">3 more</span>.<br><br>
+G major: G → G♯ (1) → A (2) → A♯ (3) → <strong style="color:var(--text)">B (4)</strong><br>
+then B → C (1) → C♯ (2) → <strong style="color:var(--text)">D (3)</strong><br><br>
+So <strong style="color:var(--text)">G major is G, B, D</strong>.<br><br>
+Say 1 on the next note, not the one you start on.<br><br>
+<button class="amber-btn" onclick="event.stopPropagation();goBuild('major')">Practise major chords →</button>`
   },
   {
     title:'Why minor chords sound different',
-    icon:'🎸',
-    body:`Minor chords use the same idea — 1st, 3rd and 5th — but the 3rd is lowered by one semitone (one fret). That one note difference is what makes a chord sound sad instead of happy.<br><br>
-<strong style="color:var(--text)">G major = G + B + D</strong><br>
-<strong style="color:var(--text)">G minor = G + B♭ + D</strong><br><br>
-On the fretboard: when you play Em instead of E, you're lifting a finger to flatten that 3rd. When you play Am instead of A, same thing. It's always one note that changes the whole mood.`
+    icon:'🎸',basic:true,
+    body:`A minor chord uses the same two counts, swapped round: <span class="theory-highlight">3 frets, then 4</span>.<br><br>
+<strong style="color:var(--text)">G major: G, B, D</strong><br>
+<strong style="color:var(--text)">G minor: G, B♭, D</strong><br><br>
+Only the middle note moves, down one fret. That is what makes it sound sadder.<br><br>
+You can feel it in your E shape barre chord. Lift your middle finger and the chord turns minor.<br><br>
+<button class="amber-btn" onclick="event.stopPropagation();goBuild('minor')">Practise minor chords →</button>`
   },
   {
     title:'Keys and the major scale',
@@ -3514,11 +3636,13 @@ When you know which CAGED shape you're in, you automatically know which chord to
 <button class="amber-btn" onclick="event.stopPropagation();openCaged()">See the 5 CAGED shapes →</button>`
   },
   {
-    title:'Semitones, tones and the chromatic scale',
-    icon:'📐',
-    body:`Every fret on the guitar is one <span class="theory-highlight">semitone</span>. Two frets = one <span class="theory-highlight">tone</span>. The 12 notes in order:<br><br>
-<strong style="color:var(--text)">C · C# · D · D# · E · F · F# · G · G# · A · A# · B · C</strong><br><br>
-Notice: there's no sharp between E and F, or between B and C. Those are natural semitones — only one fret apart. This is why barre chords on fret 1 give you F (one semitone above E), and why the 12th fret is always the same note as the open string — you've gone through all 12 and looped back.`
+    title:'The 12 notes, sharps and flats',
+    icon:'📐',basic:true,first:true,
+    body:`There are only 12 notes. Each one is one fret higher than the last:<br><br>
+<strong style="color:var(--text)">A · A♯ · B · C · C♯ · D · D♯ · E · F · F♯ · G · G♯</strong><br><br>
+After G♯ you are back at A.<br><br>
+<span class="theory-highlight">Sharp (♯)</span> means one fret higher. <span class="theory-highlight">Flat (♭)</span> means one fret lower. So A♯ and B♭ are two names for the same note.<br><br>
+There is no sharp between B and C, or between E and F. They are only one fret apart.`
   },
   {
     title:'Reading chord charts and progressions',
@@ -3540,7 +3664,7 @@ The 12-bar blues is the foundation of almost all blues and a huge amount of rock
 ];
 
 function renderTheory(){
-  document.getElementById('theory-list').innerHTML=THEORY_TOPICS.map((t,i)=>`
+  document.getElementById('theory-list').innerHTML=(showMore?THEORY_TOPICS:THEORY_TOPICS.filter(t=>t.basic).sort((a,b)=>(b.first?1:0)-(a.first?1:0))).map((t,i)=>`
     <div class="theory-card" id="tc-${i}" onclick="toggleTheory(${i})">
       <div class="theory-card-header">
         <div class="theory-card-title">${t.icon} ${t.title}</div>
@@ -3550,6 +3674,7 @@ function renderTheory(){
     </div>`).join('');
 }
 
+function goBuild(type){goPanel('build');setBuildType(type);}
 function toggleTheory(i){
   const card=document.getElementById(`tc-${i}`);
   card.classList.toggle('open');
@@ -3571,11 +3696,11 @@ const QUIZ_QUESTIONS=[
   {q:'What is the IV chord in the key of G major?',a:'C major',options:['C major','D major','Am','F major']},
   {q:'What is the V chord in the key of G major?',a:'D major',options:['D major','Em','C major','Bm']},
   {q:'What is the vi chord in the key of G major?',a:'Em',options:['Em','Am','Bm','Dm']},
-  {q:'What makes a chord MINOR instead of major?',a:'The 3rd is flattened by one semitone',options:['The 3rd is flattened by one semitone','The 5th is raised','The root is lower','The 7th is added']},
+  {basic:true,q:'What makes a chord MINOR instead of major?',a:'The 3rd is flattened by one semitone',options:['The 3rd is flattened by one semitone','The 5th is raised','The root is lower','The 7th is added']},
   {q:'A minor pentatonic Shape 1 — the root note is on which fret of the Low E string?',a:'Fret 5',options:['Fret 5','Fret 7','Fret 3','Fret 9']},
-  {q:'What note is on the A string fret 3?',a:'C',options:['C','D','B','F']},
-  {q:'What note is on the Low E string fret 5?',a:'A',options:['A','D','G','B']},
-  {q:'What is a barre chord?',a:'One finger pressed across all strings, making the same shape movable up the neck',options:['One finger pressed across all strings, making the same shape movable up the neck','A chord using only open strings','A chord with only 3 notes','A chord played with fingerpicking']},
+  {basic:true,q:'What note is on the A string fret 3?',a:'C',options:['C','D','B','F']},
+  {basic:true,q:'What note is on the Low E string fret 5?',a:'A',options:['A','D','G','B']},
+  {basic:true,q:'What is a barre chord?',a:'One finger pressed across all strings, making the same shape movable up the neck',options:['One finger pressed across all strings, making the same shape movable up the neck','A chord using only open strings','A chord with only 3 notes','A chord played with fingerpicking']},
   {q:'How many CAGED shapes are there for any chord?',a:'5',options:['5','3','4','7']},
   {q:'What does I-IV-V mean?',a:'The 1st, 4th and 5th chords built from the major scale of a key',options:['The 1st, 4th and 5th chords built from the major scale of a key','The first three frets on the guitar','Three random chords that sound good','The notes A, D and E']},
   {q:'What is the vi chord in the key of C major?',a:'Am',options:['Am','Em','Dm','Gm']},
@@ -3586,12 +3711,21 @@ const QUIZ_QUESTIONS=[
   {q:'What is the I chord in the key of A major?',a:'A major',options:['A major','D major','E major','F#m']},
   {q:'What are the notes in the C major scale?',a:'C D E F G A B',options:['C D E F G A B','C D E F# G A B','C D Eb F G A Bb','C D E G A']},
   {q:'A minor pentatonic Shape 1 starts at fret 5 for A minor. Where does it start for G minor?',a:'Fret 3',options:['Fret 3','Fret 5','Fret 7','Fret 2']},
+  {basic:true,q:'How do you count a major chord?',a:'Up 4 frets, then 3 more',options:['Up 4 frets, then 3 more', 'Up 3 frets, then 4 more', 'Up 5 frets, then 2 more', 'Up 4 frets, then 4 more']},
+  {basic:true,q:'How do you count a minor chord?',a:'Up 3 frets, then 4 more',options:['Up 3 frets, then 4 more', 'Up 4 frets, then 3 more', 'Up 2 frets, then 5 more', 'Up 3 frets, then 3 more']},
+  {basic:true,q:'What are the three notes in D major?',a:'D F♯ A',options:['D F♯ A', 'D F A', 'D G A', 'D E G♯']},
+  {basic:true,q:'What are the three notes in E minor?',a:'E G B',options:['E G B', 'E G♯ B', 'E A B', 'E F♯ A']},
+  {basic:true,q:'What is another name for A♯?',a:'B♭',options:['B♭', 'A♭', 'C♭', 'G♯']},
+  {basic:true,q:'Which of these pairs has no sharp between them?',a:'E and F',options:['E and F', 'A and B', 'C and D', 'G and A']},
+  {basic:true,q:'You play the E shape barre at fret 3. Which chord is it?',a:'G major',options:['G major', 'C major', 'F major', 'A major']},
+  {basic:true,q:'You play the A shape barre at fret 5. Which chord is it?',a:'D major',options:['D major', 'A major', 'E major', 'C major']},
+  {basic:true,q:'In the E shape barre chord, which finger do you lift to make it minor?',a:'Middle',options:['Middle', 'Index', 'Ring', 'Little']},
 ];
 
 let quizState={questions:[],current:0,score:0,answered:false};
 
 function startQuiz(){
-  const shuffled=[...QUIZ_QUESTIONS].sort(()=>Math.random()-0.5).slice(0,10);
+  const shuffled=QUIZ_QUESTIONS.filter(q=>showMore||q.basic).sort(()=>Math.random()-0.5).slice(0,10);
   quizState={questions:shuffled,current:0,score:0,answered:false};
   renderQuizQuestion();
 }
@@ -3668,6 +3802,25 @@ const ALL_CHORDS=[
   {name:'F#',type:'Barre (E shape)'},{name:'C#m',type:'Barre (A shape)'},
 ];
 
+// The 15 everyday barre chords on their own, or the older mix of open and barre shapes
+let trSet='barre';
+function trainerChords(){
+  return trSet==='mixed'?ALL_CHORDS:EVERYDAY_NAMES.map(name=>{const b=everydayBarre(name);return {name,type:`Barre (${b.label}), fret ${b.fret}`,fret:b.fret};});
+}
+function setTrainerSet(v){
+  if(v!==trSet){trSet=v;trPickA=trPickB=null;}
+  ['barre','mixed'].forEach(k=>document.getElementById('trset-'+k).classList.toggle('on',k===trSet));
+  renderChordPicker();
+}
+function openTrainerPair(a,b){
+  if(trRunning) return goPanel('trainer');
+  resetTrainer();
+  setTrainerSet('barre');
+  pickChord('a',a);pickChord('b',b);
+  goPanel('trainer');
+  document.getElementById('p-trainer').scrollTop=0;
+}
+
 let trPickA=null,trPickB=null,trDur=60;
 let trInt=null,trSecondsLeft=0,trCount=0,trStart=null,trRunning=false;
 let trHistory=[];
@@ -3679,14 +3832,14 @@ function initTrainer(){
 
 function renderChordPicker(){
   const mkGrid=(elId,pickKey,pickOther)=>{
-    document.getElementById(elId).innerHTML=ALL_CHORDS.map(c=>{
+    document.getElementById(elId).innerHTML=trainerChords().map(c=>{
       const isA=trPickA&&trPickA.name===c.name;
       const isB=trPickB&&trPickB.name===c.name;
       const cls=isA?'cpick picked-a':isB?'cpick picked-b':'cpick';
       const isBarre=c.type.includes('Barre');
       return `<div class="${cls}" onclick="pickChord('${pickKey}','${c.name}')">
         ${c.name}
-        ${isBarre?`<div style="font-size:9px;color:${isA?'var(--amber)':isB?'var(--green)':'var(--text3)'};margin-top:2px">barre</div>`:''}
+        ${isBarre?`<div style="font-size:9px;color:${isA?'var(--amber)':isB?'var(--green)':'var(--text3)'};margin-top:2px">${c.fret?'fret '+c.fret:'barre'}</div>`:''}
       </div>`;
     }).join('');
   };
@@ -3695,7 +3848,7 @@ function renderChordPicker(){
 }
 
 function pickChord(slot,name){
-  const ch=ALL_CHORDS.find(c=>c.name===name);
+  const ch=trainerChords().find(c=>c.name===name);
   if(slot==='a'){
     trPickA=ch;
     if(trPickB&&trPickB.name===name) trPickB=null;
@@ -3792,7 +3945,7 @@ function finishTrainer(){
   document.getElementById('tr-res-count').textContent=trCount;
   document.getElementById('tr-res-dur').textContent=actualDur;
   document.getElementById('tr-res-rate').textContent=rate+' changes per minute';
-  const key=trPickA.name+'→'+trPickB.name;
+  const key=trPickA.name+'→'+trPickB.name+(trSet==='barre'?' (barre)':'');
   let pb=false;
   const existing=trHistory.find(h=>h.pair===key);
   if(!existing||trCount>existing.best){
@@ -3809,6 +3962,7 @@ function finishTrainer(){
   else if(trCount<20) feedback=isMixed?'Solid for an open-to-barre change. Try rolling the barre finger before lifting from the open chord.':'Getting there. Focus on moving fingers as a unit rather than one at a time.';
   else if(trCount<30) feedback=isMixed?'That\'s a good open-to-barre rate. Your muscle memory is building.':'Nice. Aim for 30+ with clean sound and you\'ll be ready for songs.';
   else feedback='Great work! Keep this in daily practice and it will become automatic.';
+  if(trSet==='barre') feedback=trCount<30?'If they all rang clean, that is a good session, whatever the number. Speed comes later on its own.':'That is quick. Were they all clean? If not, go slower next time.';
   document.getElementById('tr-res-feedback').textContent=feedback;
   renderTrainerHistory();
 }
@@ -3927,6 +4081,213 @@ function updateTestProgress(){
   document.getElementById('tests-progress-fill').style.width=pct+'%';
   document.getElementById('tests-progress-text').textContent=count+' / 6 passed';
 }
+
+// ── BASICS VIEW ─────────────────────────────────────────────
+// The app opens on the basics. Anything marked .adv is hidden until "Show the hidden sections" is tapped.
+function renderMoreButtons(){
+  document.querySelectorAll('.more-btn').forEach(b=>{b.textContent=showMore?'Back to the basics':'Show the hidden sections';});
+}
+function toggleMore(){
+  showMore=!showMore;
+  try{localStorage.setItem('fretflow_show_more',showMore?'1':'');}catch(e){}
+  document.body.classList.toggle('show-more',showMore);
+  if(!showMore){
+    // step off any tab that has just been hidden
+    const on=document.querySelector('#p-chords .filter-tab.on');
+    if(on&&on.classList.contains('adv')) switchChordView('notes',document.querySelector(`#p-chords .filter-tab[onclick*="'notes'"]`));
+    switchScaleView('penta');
+  }
+  renderMoreButtons();
+  renderNoteView();
+  renderOpenGrid();
+  renderPentaShapes();
+  renderTheory();
+  renderDailyPlan();
+  if(document.getElementById('thview-quiz').style.display!=='none') startQuiz();
+}
+
+// Where an everyday barre chord sits: {shape:'emaj', fret:3} for G
+function everydayBarre(name){
+  const root=name.replace(/m$/,'');
+  for(const shape in EVERYDAY_BARRES){
+    if(!EVERYDAY_BARRES[shape].includes(name)) continue;
+    const r=(shape[0]==='e'?E_ROOT:A_ROOT).find(c=>c.name===root);
+    return {shape,fret:r.fret,label:{emaj:'E shape',emin:'Em shape',amaj:'A shape',amin:'Am shape'}[shape]};
+  }
+  return null;
+}
+const EVERYDAY_NAMES=Object.values(EVERYDAY_BARRES).flat();
+function barreCardHtml(name){
+  const b=everydayBarre(name), data=buildBarreChordData(name,b.fret,b.shape);
+  return `<div class="chord-card" onclick="openBarreDetail(${JSON.stringify(data).replace(/"/g,'&quot;')})">
+    ${drawChordSvg(null,null,null,true,b.shape,b.fret)}
+    <div class="chord-name-big">${name}</div>
+    <div class="chord-type-sm">${b.label} · fret ${b.fret}</div>
+  </div>`;
+}
+
+// ── CHORD BUILDER ───────────────────────────────────────────
+// Count frets from the root: major is 4 then 3, minor is 3 then 4.
+const BUILD_ROW=['A','A#','B','C','C#','D','D#','E','F','F#','G','G#'];
+const FLAT_OF={'A#':'Bb','C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab'};
+const pretty=n=>n.replace('#','♯').replace(/^([A-G])b/,'$1♭');
+let bd={type:'both',name:null,picks:[],state:'pick',missed:false,right:0,total:0,hint:false};
+
+function buildSpec(name){
+  const minor=name.endsWith('m'), root=name.replace(/m$/,'');
+  const r=NOTES.indexOf(root==='Bb'?'A#':root), steps=minor?[3,4]:[4,3];
+  return {minor,root,r,steps,notes:[r,r+steps[0],r+7].map(i=>NOTES[i%12]),title:pretty(root)+(minor?' minor':' major')};
+}
+function buildName(note){return FLAT_CHORDS.has(bd.name)?pretty(FLAT_OF[note]||note):pretty(note);}
+// "D → D♯ (1) → E (2) → F (3)"
+function countLine(from,n){
+  let s=buildName(NOTES[from%12]);
+  for(let i=1;i<=n;i++){const t=`${buildName(NOTES[(from+i)%12])} (${i})`;s+=' → '+(i===n?`<strong>${t}</strong>`:t);}
+  return s;
+}
+function nextBuild(){
+  const pool=EVERYDAY_NAMES.filter(n=>n!==bd.name&&(bd.type==='both'||n.endsWith('m')===(bd.type==='minor')));
+  bd.name=pool[Math.floor(Math.random()*pool.length)];
+  bd.picks=[];bd.state='pick';bd.missed=false;bd.hint=false;
+  renderBuild();
+}
+function setBuildType(t){bd.type=t;nextBuild();}
+function pickBuildNote(n){
+  if(bd.state==='right'||bd.state==='shown') return;
+  if(bd.picks.includes(n)) bd.picks=bd.picks.filter(p=>p!==n);
+  else if(bd.picks.length<3) bd.picks.push(n);
+  bd.state='pick';
+  renderBuild();
+}
+function checkBuild(){
+  if(bd.picks.length!==3) return;
+  const ok=buildSpec(bd.name).notes.every(n=>bd.picks.includes(n));
+  if(!bd.missed){bd.total++;if(ok)bd.right++;}
+  if(!ok) bd.missed=true;
+  bd.state=ok?'right':'wrong';
+  renderBuild();
+}
+function showBuildAnswer(){
+  if(!bd.missed){bd.total++;bd.missed=true;}
+  bd.state='shown';renderBuild();
+}
+// Says which count went wrong, in the order you would count it
+function explainBuild(){
+  const s=buildSpec(bd.name), root=NOTES[s.r];
+  if(!bd.picks.includes(root)) return `Start on <strong>${buildName(root)}</strong>. The chord is named after it, so it is always note 1.`;
+  const [a,b]=bd.picks.filter(n=>n!==root).map(n=>(NOTES.indexOf(n)-s.r+12)%12).sort((x,y)=>x-y);
+  const kind=s.minor?'minor':'major', other=s.minor?'major':'minor', nm=i=>buildName(NOTES[(s.r+i)%12]);
+  if(a===s.steps[1]&&b===7) return `Those notes make <strong>${pretty(s.root)} ${other}</strong>. You counted ${s.steps[1]} then ${s.steps[0]}. For ${kind} it is ${s.steps[0]} then ${s.steps[1]}.`;
+  const short='You may have counted the starting note. Say 1 on the <strong>next</strong> note.';
+  if(a!==s.steps[0]){
+    const first=`Your first count should be <strong>${s.steps[0]} frets</strong> up from ${buildName(root)}. ${nm(a)} is ${a}.`;
+    return first+(a===s.steps[0]-1?' '+short:'')+(b-a===s.steps[1]?' Your second count was right.':'');
+  }
+  return `${nm(a)} is right. Now count <strong>${s.steps[1]} frets</strong> up from ${nm(a)}. ${nm(b)} is ${b-a}.`+(b-a===s.steps[1]-1?' '+short:'');
+}
+function renderBuild(){
+  const el=document.getElementById('build-body'); if(!el)return;
+  const s=buildSpec(bd.name), over=bd.state==='right'||bd.state==='shown';
+  const working=`<div class="build-count">${countLine(s.r,s.steps[0])}</div><div class="build-count">${countLine(s.r+s.steps[0],s.steps[1])}</div>`;
+  const cells=BUILD_ROW.map(n=>{
+    const picked=bd.picks.includes(n), right=s.notes.includes(n);
+    let cls='';
+    if(over) cls=right?' right':'';
+    else if(picked) cls=bd.state==='wrong'?(right?' right':' wrong'):' on';
+    return `<button class="build-note${cls}" onclick="pickBuildNote('${n}')" aria-pressed="${picked}">${pretty(n)}${FLAT_OF[n]?`<small>${pretty(FLAT_OF[n])}</small>`:''}</button>`;
+  }).join('');
+  let fb='';
+  if(bd.state==='right') fb=`<div class="build-fb good"><strong>Yes. ${s.title} is ${s.notes.map(buildName).join(', ')}.</strong>${working}</div>`;
+  else if(bd.state==='shown') fb=`<div class="build-fb"><strong>${s.title} is ${s.notes.map(buildName).join(', ')}.</strong>${working}</div>`;
+  else if(bd.state==='wrong') fb=`<div class="build-fb bad"><strong>Not quite.</strong> ${explainBuild()}<br>Tap a note to remove it, then try again.</div>`;
+  else if(bd.hint) fb=`<div class="build-fb">Start on ${buildName(NOTES[s.r])}. Count <strong>${s.steps[0]} frets</strong> up, then <strong>${s.steps[1]} more</strong>. Say 1 on the next note, not the one you start on.</div>`;
+  el.innerHTML=`
+    <div class="build-types">${[['both','Major and minor'],['major','Major'],['minor','Minor']].map(([k,l])=>`<button class="fb-btn${bd.type===k?' on':''}" onclick="setBuildType('${k}')">${l}</button>`).join('')}</div>
+    <div class="game-note-target" style="margin:0 0 14px">
+      <div class="build-title">${s.title}</div>
+      <div class="game-note-hint">Pick its three notes</div>
+    </div>
+    <div class="build-grid">${cells}</div>
+    <div class="build-help">Each note is one fret higher than the one before. After G♯, go back to A.</div>
+    ${fb}
+    ${over?`<button class="amber-btn" onclick="nextBuild()">Next chord</button>
+      <div class="section-label" style="margin-top:18px">Now play it</div>
+      <div class="chord-grid">${barreCardHtml(bd.name)}</div>`
+    :`<button class="amber-btn" onclick="checkBuild()" ${bd.picks.length===3?'':'disabled'}>Check</button>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="ghost-btn" style="flex:1" onclick="bd.hint=true;bd.state='pick';renderBuild()">Hint</button>
+        <button class="ghost-btn" style="flex:1" onclick="showBuildAnswer()">Show me</button>
+      </div>`}
+    <div class="build-score">${bd.total?`Right first time: ${bd.right} of ${bd.total}`:''}</div>`;
+}
+
+// ── ROOT NOTE DRILL ─────────────────────────────────────────
+// Low E and A strings only, open to fret 7. These are the notes that name the barre chords.
+let rd={str:'both',sharps:false,target:null,miss:0,state:'ask',msg:'',right:0,total:0,wrongAt:null};
+const RD_STR={5:'low E',4:'A'};
+function rdName(n){return FLAT_OF[n]?`${pretty(n)} / ${pretty(FLAT_OF[n])}`:n;}
+function nextRoot(){
+  const pool=[];
+  (rd.str==='both'?[5,4]:[rd.str==='E'?5:4]).forEach(s=>{
+    for(let f=0;f<=7;f++){
+      const note=NOTES[(STR_IDX[s]+f)%12];
+      if((rd.sharps||NATURALS.has(note))&&!(rd.target&&rd.target.note===note)) pool.push({s,f,note});
+    }
+  });
+  rd.target=pool[Math.floor(Math.random()*pool.length)];
+  rd.miss=0;rd.state='ask';rd.msg='';rd.wrongAt=null;
+  renderRoots();
+}
+function setRootStr(v){rd.str=v;nextRoot();}
+function toggleRootSharps(){rd.sharps=!rd.sharps;nextRoot();}
+function tapRoot(s,f){
+  if(rd.state==='right') return;
+  const t=rd.target, note=NOTES[(STR_IDX[s]+f)%12];
+  if(s===t.s&&f===t.f){
+    rd.total++;if(!rd.miss)rd.right++;
+    rd.state='right';rd.wrongAt=null;
+    const names=[note,FLAT_OF[note]].filter(Boolean), shapes=s===5?['emaj','emin']:['amaj','amin'];
+    const mine=names.flatMap(n=>[n,n+'m']).filter(c=>shapes.some(sh=>EVERYDAY_BARRES[sh].includes(c)));
+    rd.msg=`<strong>Yes.</strong> ${f===0?`That is the open ${RD_STR[s]} string.`:`${rdName(note)} is fret ${f} on the ${RD_STR[s]} string.`}`
+      +(f>0&&mine.length?` Bar here to play <strong>${mine.map(pretty).join(' or ')}</strong>.`:'');
+  } else {
+    rd.miss++;rd.state='wrong';rd.wrongAt={s,f,note};
+    rd.msg=note===t.note?`That is ${rdName(note)}, but on the ${RD_STR[s]} string. Find it on the ${RD_STR[t.s]} string.`
+      :`That is ${rdName(note)}. `+(rd.miss>1&&t.f>0?`Count up from the open string: ${Array.from({length:t.f+1},(_,i)=>pretty(NOTES[(STR_IDX[t.s]+i)%12])+(i?` (${i})`:'')).join(' → ')}`:'Try again.');
+  }
+  renderRoots();
+}
+function renderRoots(){
+  const el=document.getElementById('roots-body'); if(!el)return;
+  const t=rd.target, rows=rd.str==='both'?[4,5]:[t.s];
+  let tb='<tr><td></td><td class="roots-fret">open</td>'+[1,2,3,4,5,6,7].map(f=>`<td class="roots-fret">${f}</td>`).join('')+'</tr>';
+  rows.forEach(s=>{
+    tb+=`<tr><td class="roots-str">${s===5?'Low E':'A'}</td>`;
+    for(let f=0;f<=7;f++){
+      const hit=rd.state==='right'&&s===t.s&&f===t.f, bad=rd.wrongAt&&rd.wrongAt.s===s&&rd.wrongAt.f===f;
+      tb+=`<td class="${f?'roots-cell':'roots-open'}"><button class="roots-dot${hit?' right':bad?' wrong':''}" onclick="tapRoot(${s},${f})" aria-label="${s===5?'Low E':'A'} string, ${f?'fret '+f:'open'}">${hit?pretty(t.note):bad?pretty(rd.wrongAt.note):''}</button></td>`;
+    }
+    tb+='</tr>';
+  });
+  el.innerHTML=`
+    <div class="build-types">
+      ${[['both','Both strings'],['E','Low E'],['A','A string']].map(([k,l])=>`<button class="fb-btn${rd.str===k?' on':''}" onclick="setRootStr('${k}')">${l}</button>`).join('')}
+      <button class="fb-btn${rd.sharps?' on':''}" onclick="toggleRootSharps()">Sharps and flats</button>
+    </div>
+    <div class="game-note-target" style="margin:0 0 14px">
+      <div class="build-title">${rdName(t.note)}</div>
+      <div class="game-note-hint">Find it on the <strong style="color:var(--text)">${RD_STR[t.s]} string</strong></div>
+    </div>
+    <table class="roots-table">${tb}</table>
+    <div class="build-fb${rd.state==='right'?' good':rd.state==='wrong'?' bad':''}">${rd.msg||'Tap the fret where you would play it.'}</div>
+    <button class="amber-btn" onclick="nextRoot()">${rd.state==='right'?'Next note':'Skip'}</button>
+    <div class="build-score">${rd.total?`Right first time: ${rd.right} of ${rd.total}`:''}</div>`;
+}
+
+// ── TODAY'S CHORD CHANGES ───────────────────────────────────
+// One pair for the string you are working on (it changes daily), then G and C to join both strings.
+const CHANGE_PAIRS={E:[['G','A'],['G','Am'],['F','G'],['F#m','A']],A:[['C','D'],['D','E'],['Bm','D'],['C','Dm']]};
+function todaysPair(){const d=new Date(), p=CHANGE_PAIRS[daily.barre];return p[Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%p.length];}
 
 // ── INIT — all data defined above, safe to render ──────────
 
@@ -4092,6 +4453,9 @@ renderPentaShapes();
 renderShapeViews();
 renderTheory();
 initGame();
+nextRoot();
+nextBuild();
+renderMoreButtons();
 initTests();
 
 // ── KEEP THE APP UP TO DATE ─────────────────────────────────
