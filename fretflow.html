@@ -416,11 +416,13 @@ body:not(.show-more) .adv{display:none!important;}
     <div class="section-label" id="log-title">Practice log</div>
     <div class="log-total"><span id="log-week">0 min</span> this week</div>
     <div class="log-sub" id="log-week-sub"></div>
+    <div class="log-sub" id="log-sultans-total"></div>
     <div class="log-form">
       <label class="log-date">Date<input type="date" id="log-date" onchange="logDatePicked=true"></label>
-      <label>Guitar (min)<input type="number" id="log-guitar" inputmode="numeric" min="0" max="1440" step="1" placeholder="0"></label>
-      <label>Theory (min)<input type="number" id="log-theory" inputmode="numeric" min="0" max="1440" step="1" placeholder="0"></label>
+      <label>Practice (min)<input type="number" id="log-practice" inputmode="numeric" min="0" max="1440" step="1" placeholder="0"></label>
+      <label>Sultans (min)<input type="number" id="log-sultans" inputmode="numeric" min="0" max="1440" step="1" placeholder="0"></label>
     </div>
+    <div class="log-sub" style="margin:0 0 12px">Practice is guitar and theory together. Put Sultans of Swing time in its own box. Both count towards your total.</div>
     <button class="amber-btn" id="log-save" onclick="saveLog()">Save</button>
     <div class="ptimer-btns" id="log-edit-btns" style="display:none">
       <button class="ptimer-reset" onclick="cancelLogEdit()">Cancel</button>
@@ -1090,7 +1092,7 @@ body:not(.show-more) .adv{display:none!important;}
   <button class="nav-btn" onclick="showPanel('chords',this)">
     <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>Chords
   </button>
-  <button class="nav-btn" onclick="showPanel('strum',this)">
+  <button class="nav-btn adv" onclick="showPanel('strum',this)">
     <svg viewBox="0 0 24 24"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>Strum
   </button>
   <button class="nav-btn" onclick="showPanel('plan',this)">
@@ -1111,7 +1113,7 @@ body:not(.show-more) .adv{display:none!important;}
   <button class="nav-btn" onclick="showPanel('trainer',this)">
     <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Trainer
   </button>
-  <button class="nav-btn" onclick="showPanel('tests',this)">
+  <button class="nav-btn adv" onclick="showPanel('tests',this)">
     <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Tests
   </button>
   <button class="nav-btn" onclick="showPanel('year',this)">
@@ -1390,23 +1392,37 @@ function renderHome(){
 }
 
 // ── PRACTICE LOG ───────────────────────────────────────────
-// Minutes per day, keyed by local date: {'2026-12-27':{g:80,t:40}}. Saving adds to the day;
+// Minutes per day, keyed by local date: {'2026-12-27':{p:80,s:40}}.
+// p = practice (guitar and theory), s = Sultans of Swing. Saving adds to the day;
 // tapping a day in the list opens it for editing, and then saving replaces its minutes.
 let practiceLog={}, logEditing=null, logDatePicked=false, logShowAll=false;
-function loadLog(){try{const s=localStorage.getItem('fretflow_log');if(s)practiceLog=JSON.parse(s)||{};}catch(e){}}
+function loadLog(){
+  try{
+    const s=localStorage.getItem('fretflow_log');
+    if(s)practiceLog=JSON.parse(s)||{};
+    // days saved as separate guitar and theory minutes become one practice total
+    const old=Object.keys(practiceLog).filter(k=>practiceLog[k].p===undefined);
+    if(old.length){
+      if(!localStorage.getItem('fretflow_log_v1'))localStorage.setItem('fretflow_log_v1',s);
+      old.forEach(k=>{const e=practiceLog[k];practiceLog[k]={p:(e.g||0)+(e.t||0),s:e.s||0};});
+      storeLog();
+    }
+  }catch(e){}
+}
 function storeLog(){try{localStorage.setItem('fretflow_log',JSON.stringify(practiceLog));return true;}catch(e){return false;}}
 function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
 function fromIso(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
 function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
 function weekStart(d){return addDays(d,-((d.getDay()+6)%7));}
-function logMins(iso){const e=practiceLog[iso];return e?e.g+e.t:0;}
+function logMins(iso){const e=practiceLog[iso];return e?e.p+e.s:0;}
 function fmtMins(m){return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');}
 function fmtLogDate(iso){const d=fromIso(iso);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear();}
 function weekTotals(start){
-  let g=0,t=0;
-  for(let i=0;i<7;i++){const e=practiceLog[isoDate(addDays(start,i))];if(e){g+=e.g;t+=e.t;}}
-  return {g,t,all:g+t};
+  let p=0,s=0;
+  for(let i=0;i<7;i++){const e=practiceLog[isoDate(addDays(start,i))];if(e){p+=e.p;s+=e.s;}}
+  return {p,s,all:p+s};
 }
+function sultansTotal(){return Object.values(practiceLog).reduce((a,e)=>a+e.s,0);}
 function logStreaks(){
   let best=0,run=0,prev=null;
   Object.keys(practiceLog).sort().forEach(k=>{
@@ -1428,7 +1444,8 @@ function renderLog(){
   if(!logDatePicked&&!logEditing) dateEl.value=todayIso;
   const wk=weekTotals(weekStart(today)), last=weekTotals(addDays(weekStart(today),-7));
   document.getElementById('log-week').textContent=fmtMins(wk.all);
-  document.getElementById('log-week-sub').textContent=(wk.all?`Guitar ${wk.g}, Theory ${wk.t} · `:'')+`Last week: ${fmtMins(last.all)}`;
+  document.getElementById('log-week-sub').textContent=(wk.all?`Practice ${wk.p}, Sultans ${wk.s} · `:'')+`Last week: ${fmtMins(last.all)}`;
+  document.getElementById('log-sultans-total').textContent='Sultans of Swing so far: '+fmtMins(sultansTotal());
   document.getElementById('log-title').textContent=logEditing?'Editing '+fmtLogDate(logEditing):'Practice log';
   document.getElementById('log-save').textContent=logEditing?'Save changes':'Save';
   document.getElementById('log-edit-btns').style.display=logEditing?'flex':'none';
@@ -1436,7 +1453,7 @@ function renderLog(){
   const keys=Object.keys(practiceLog).sort().reverse();
   const shown=logShowAll?keys:keys.slice(0,7);
   document.getElementById('log-list').innerHTML=shown.map(k=>`
-    <button class="log-row" onclick="editLogDay('${k}')"><span><b>${fmtLogDate(k)}: ${logMins(k)} min</b><small>Guitar ${practiceLog[k].g}, Theory ${practiceLog[k].t}</small></span><em>Edit</em></button>`).join('')
+    <button class="log-row" onclick="editLogDay('${k}')"><span><b>${fmtLogDate(k)}: ${logMins(k)} min</b><small>Practice ${practiceLog[k].p}, Sultans ${practiceLog[k].s}</small></span><em>Edit</em></button>`).join('')
     +(keys.length>7?`<button class="ghost-btn" style="width:100%;margin-top:6px" onclick="logShowAll=!logShowAll;renderLog()">${logShowAll?'Show recent days only':'Show all '+keys.length+' days'}</button>`:'');
 }
 function readLogMins(id){
@@ -1448,20 +1465,20 @@ function readLogMins(id){
   return Number.isInteger(n)&&n>=0?n:NaN;
 }
 function clearLogForm(){
-  document.getElementById('log-guitar').value='';
-  document.getElementById('log-theory').value='';
+  document.getElementById('log-practice').value='';
+  document.getElementById('log-sultans').value='';
   logEditing=null;logDatePicked=false;
 }
 function saveLog(){
   const date=logEditing||document.getElementById('log-date').value;
-  const g=readLogMins('log-guitar'), t=readLogMins('log-theory');
+  const p=readLogMins('log-practice'), s=readLogMins('log-sultans');
   if(!/^\d{4}-\d\d-\d\d$/.test(date)){logMessage('Pick a date first.',true);return;}
   if(date>isoDate(new Date())){logMessage('That date is in the future. Pick today or earlier.',true);return;}
-  if(isNaN(g)||isNaN(t)){logMessage('Use whole minutes, such as 45.',true);return;}
-  if(g+t===0){logMessage(logEditing?'Enter some minutes, or tap Delete this day.':'Enter your guitar or theory minutes.',true);return;}
+  if(isNaN(p)||isNaN(s)){logMessage('Use whole minutes, such as 45.',true);return;}
+  if(p+s===0){logMessage(logEditing?'Enter some minutes, or tap Delete this day.':'Enter your practice or Sultans minutes.',true);return;}
   const old=practiceLog[date], add=!logEditing&&old;
-  const entry=add?{g:old.g+g,t:old.t+t}:{g,t};
-  if(entry.g+entry.t>1440){logMessage('That is more than 24 hours in one day. Check the minutes.',true);return;}
+  const entry=add?{p:old.p+p,s:old.s+s}:{p,s};
+  if(entry.p+entry.s>1440){logMessage('That is more than 24 hours in one day. Check the minutes.',true);return;}
   practiceLog[date]=entry;
   if(!storeLog()){
     if(old)practiceLog[date]=old;else delete practiceLog[date];
@@ -1474,8 +1491,8 @@ function saveLog(){
 function editLogDay(k){
   logEditing=k;
   document.getElementById('log-date').value=k;
-  document.getElementById('log-guitar').value=practiceLog[k].g;
-  document.getElementById('log-theory').value=practiceLog[k].t;
+  document.getElementById('log-practice').value=practiceLog[k].p;
+  document.getElementById('log-sultans').value=practiceLog[k].s;
   logMessage('');renderLog();
   document.getElementById('log-box').scrollIntoView({block:'start'});
 }
@@ -1558,7 +1575,7 @@ function renderSongs(filter=songFilter){
         </div>
         <div style="display:flex;gap:8px">
           <button onclick="setAndLearnSong(${i})" style="flex:2;padding:12px;border-radius:var(--radius);background:var(--amber);color:#0e0e0e;font-size:15px;font-weight:600;border:none;cursor:pointer">Set as current</button>
-          <button onclick="loadStrumPattern(${i})" style="flex:1;padding:12px;border-radius:var(--radius);border:0.5px solid var(--border);background:transparent;color:var(--text2);font-size:15px;cursor:pointer">Open strum</button>
+          <button class="adv" onclick="loadStrumPattern(${i})" style="flex:1;padding:12px;border-radius:var(--radius);border:0.5px solid var(--border);background:transparent;color:var(--text2);font-size:15px;cursor:pointer">Open strum</button>
         </div>
       </div>
     </div>`;
@@ -2373,7 +2390,7 @@ function setMetroStopped(){
 
 function startMetro(){
   const p=PATTERNS[curPat];
-  const ms=Math.round(60000/bpm/2);
+  const ms=Math.round(60000/bpm/(p.lbls.includes('+')?2:1)); // patterns with a + move twice per beat
   metroInt=setInterval(()=>{
     curBeat=(curBeat+1)%p.beats.length;
     document.querySelectorAll('.beat').forEach((b,i)=>b.classList.toggle('lit',i===curBeat));
@@ -2662,7 +2679,7 @@ function renderModules(){
     const sgDone=mod.songs.filter(i=>modProgress[i.id]).length;
     const prDone=mod.practice.filter(i=>modProgress[i.id]).length;
     const maDone=mod.mastery.filter(i=>modProgress[i.id]).length;
-    const benchmarkHtml=mod.benchmarkTests.length?`<div style="padding:8px 16px;font-size:15px;color:#b57bee;background:#1a0a3a;border-top:0.5px solid #4a2a8a">🎯 Benchmark: ${mod.benchmarkTests.map(n=>n===5?'Bonus':('Test '+(n+1))).join(', ')}</div>`:'';
+    const benchmarkHtml=mod.benchmarkTests.length?`<div class="adv" style="padding:8px 16px;font-size:15px;color:#b57bee;background:#1a0a3a;border-top:0.5px solid #4a2a8a">🎯 Benchmark: ${mod.benchmarkTests.map(n=>n===5?'Bonus':('Test '+(n+1))).join(', ')}</div>`:'';
     return `<div class="mod-card" onclick="openModule('${mod.id}')">
       <div class="mod-card-top">
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
@@ -2762,11 +2779,11 @@ function renderModuleDetail(section){
       </div>`).join('');
     if(mod.benchmarkTests.length){
       const allPassed=mod.benchmarkTests.every(n=>testPassed[n]);
-      html+=`<div style="margin:12px 16px;padding:12px 14px;background:${allPassed?'var(--green-dim)':'#1a0a3a'};border:1.5px solid ${allPassed?'var(--green)':'#4a2a8a'};border-radius:var(--radius)">
+      html+=`<div class="adv" style="margin:12px 16px;padding:12px 14px;background:${allPassed?'var(--green-dim)':'#1a0a3a'};border:1.5px solid ${allPassed?'var(--green)':'#4a2a8a'};border-radius:var(--radius)">
         <div style="font-size:15px;font-weight:700;color:${allPassed?'var(--green)':'#b57bee'};margin-bottom:6px">${allPassed?'✓ All benchmark tests passed!':'🎯 Benchmark tests for this module'}</div>
         <div style="font-size:16px;color:var(--text3);margin-bottom:8px">Pass these in the Tests tab to confirm you have mastered this level</div>
         ${mod.benchmarkTests.map(n=>{const p=testPassed[n];return `<div style="font-size:15px;color:${p?'var(--green)':'var(--text2)'};padding:4px 0">${p?'✓':' '} ${n===5?'Bonus: I·IV·V·vi finder':('Test '+(n+1))}</div>`;}).join('')}
-        <button onclick="showPanel('tests',document.querySelectorAll('.nav-btn')[9])" style="margin-top:8px;padding:7px 14px;border-radius:20px;border:0.5px solid #6a3aaa;background:transparent;color:#b57bee;font-size:16px;cursor:pointer">Go to Tests tab →</button>
+        <button onclick="goPanel('tests')" style="margin-top:8px;padding:7px 14px;border-radius:20px;border:0.5px solid #6a3aaa;background:transparent;color:#b57bee;font-size:16px;cursor:pointer">Go to Tests tab →</button>
       </div>`;
     }
   }
@@ -4387,7 +4404,7 @@ function renderYear(){
   const pct=Math.round((doneGoals+passed*2)/(totalGoals+24)*100);
   const facts=SULTANS_FACTS.map(([k,v])=>`<div style="display:flex;gap:10px;padding:6px 0;border-bottom:0.5px solid var(--border)"><div style="width:96px;flex-shrink:0;font-size:13px;color:var(--text3)">${k}</div><div style="font-size:14px;color:var(--text)">${v}</div></div>`).join('');
   const startCard=yearState.start
-    ?`<div style="font-size:14px;color:var(--text2)">Started ${yearState.start} · you are in <strong style="color:var(--amber)">month ${cur}</strong></div>`
+    ?`<div style="font-size:14px;color:var(--text2)">Started ${yearState.start} · you are in <strong style="color:var(--amber)">month ${cur}</strong><br>Practised so far: ${fmtMins(sultansTotal())}</div>`
     :`<div style="font-size:14px;color:var(--text2);margin-bottom:10px">Tap start on the day you begin. The app then works out which month you are in.</div><button class="amber-btn" onclick="startYear()">Start my 12 months today</button>`;
   const months=YEAR_PLAN.map(mo=>{
     const open=yearState.open===mo.m, isCur=yearState.start&&mo.m===cur;
