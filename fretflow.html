@@ -101,8 +101,18 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .fb-sharp{background:#252525;color:#888;border:0.5px solid #383838;}
 .fb-root{background:var(--amber);color:#0e0e0e;font-weight:700;box-shadow:0 0 6px rgba(232,160,48,0.4);}
 .fb-penta{background:#1a4a2a;color:#5ddc8e;border:1px solid #4CAF7D;font-weight:600;}
-.fb-open-cell{width:22px;text-align:center;vertical-align:middle;}
-.fb-nut{width:5px;background:var(--text2);opacity:0.4;display:inline-block;vertical-align:middle;}
+.fb-open-cell{width:38px;text-align:center;vertical-align:middle;}
+.fb-nut-cell{width:5px;}
+.fb-nut{width:5px;height:38px;background:var(--text2);opacity:0.4;display:inline-block;vertical-align:middle;}
+/* phones: all 12 frets fit across the screen, no sideways scrolling */
+@media(max-width:600px){
+  .fb-scroll{padding:0 8px 8px;}
+  #fbtable{width:100%;table-layout:fixed;}
+  #fbtable td{padding-left:0;padding-right:0;}
+  #fbtable .fb-str-lbl{width:14px;text-align:left;}
+  #fbtable .fb-fret-lbl,#fbtable .fb-cell,#fbtable .fb-open-cell{width:auto;}
+  #fbtable .fb-note{width:min(6.6vw,32px);height:min(6.6vw,32px);font-size:12px;letter-spacing:-0.3px;}
+}
 .root-row{display:flex;gap:6px;flex-wrap:wrap;padding:0 16px;margin-bottom:12px;}
 .bpm-display{font-size:64px;font-weight:700;color:var(--amber);text-align:center;letter-spacing:-3px;line-height:1;margin-bottom:4px;}
 .bpm-sub{font-size:15px;color:var(--text2);text-align:center;margin-bottom:16px;}
@@ -155,6 +165,24 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
 .ptimer-start{flex:2;padding:14px;border-radius:var(--radius);background:var(--amber);color:#0e0e0e;font-size:15px;font-weight:600;border:none;cursor:pointer;}
 .ptimer-reset{flex:1;padding:14px;border-radius:var(--radius);background:transparent;color:var(--text2);font-size:16px;border:0.5px solid var(--border);cursor:pointer;}
 .ptimer-reset:active{background:var(--bg3);}
+/* PRACTICE LOG */
+.log-total{font-size:17px;color:var(--text2);}
+.log-total span{font-size:32px;font-weight:700;color:var(--amber);letter-spacing:-1px;margin-right:4px;}
+.log-sub{font-size:15px;color:var(--text2);margin-top:2px;}
+.log-form{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0 12px;}
+.log-form label{font-size:15px;color:var(--text2);min-width:0;}
+.log-date{grid-column:1/-1;}
+.log-form input{display:block;width:100%;min-width:0;min-height:48px;margin-top:5px;padding:11px 12px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg3);color:var(--text);font-size:17px;font-family:inherit;color-scheme:dark;-webkit-appearance:none;appearance:none;}
+body.light .log-form input{color-scheme:light;}
+.log-form input:focus{outline:2px solid var(--amber);outline-offset:-1px;}
+.log-msg{font-size:15px;color:var(--green);line-height:1.5;margin-top:10px;min-height:22px;}
+.log-msg.err{color:#e07060;}
+.log-row{display:flex;align-items:center;gap:10px;width:100%;padding:12px 0;border:none;border-top:0.5px solid var(--border);background:transparent;color:var(--text);font-family:inherit;text-align:left;cursor:pointer;}
+.log-row b{display:block;font-size:16px;font-weight:600;}
+.log-row small{display:block;font-size:14px;color:var(--text2);margin-top:2px;}
+.log-row span:first-child{flex:1;}
+.log-row em{font-style:normal;font-size:15px;color:var(--amber);}
+@media(min-width:700px){.log-form{grid-template-columns:1.3fr 1fr 1fr;}.log-date{grid-column:auto;}}
 /* FRETBOARD GAME */
 .game-note-target{background:var(--bg2);border:0.5px solid var(--border);border-radius:16px;padding:24px;margin:0 16px 16px;text-align:center;}
 .game-note-big{font-size:72px;font-weight:700;color:var(--amber);letter-spacing:-3px;line-height:1;}
@@ -355,20 +383,28 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
     </div>
     <div class="week-dots" id="week-dots"></div>
   </div>
-  <!-- PRACTICE TIMER -->
-  <div class="ptimer-box">
-    <div style="font-size:15px;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;text-align:center">Practice timer</div>
-    <div class="ptimer-display" id="ptimer-display">0:00</div>
-    <div style="font-size:16px;color:var(--text2);text-align:center" id="ptimer-sub">Ready to start</div>
-    <div class="ptimer-btns">
-      <button class="ptimer-start" id="ptimer-btn" onclick="togglePTimer()">▶ Start</button>
-      <button class="ptimer-reset" onclick="resetPTimer()">Reset</button>
+  <!-- PRACTICE LOG -->
+  <div class="ptimer-box" id="log-box">
+    <div class="section-label" id="log-title">Practice log</div>
+    <div class="log-total"><span id="log-week">0 min</span> this week</div>
+    <div class="log-sub" id="log-week-sub"></div>
+    <div class="log-form">
+      <label class="log-date">Date<input type="date" id="log-date" onchange="logDatePicked=true"></label>
+      <label>Guitar (min)<input type="number" id="log-guitar" inputmode="numeric" min="0" max="1440" step="1" placeholder="0"></label>
+      <label>Theory (min)<input type="number" id="log-theory" inputmode="numeric" min="0" max="1440" step="1" placeholder="0"></label>
     </div>
+    <button class="amber-btn" id="log-save" onclick="saveLog()">Save</button>
+    <div class="ptimer-btns" id="log-edit-btns" style="display:none">
+      <button class="ptimer-reset" onclick="cancelLogEdit()">Cancel</button>
+      <button class="ptimer-reset" onclick="deleteLogDay()">Delete this day</button>
+    </div>
+    <div class="log-msg" id="log-msg" role="status"></div>
+    <div id="log-list"></div>
   </div>
 
   <div class="stat-row">
     <div class="stat-card"><div class="stat-val" id="stat-mins">0</div><div class="stat-lbl">mins today</div></div>
-    <div class="stat-card"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">total sessions</div></div>
+    <div class="stat-card"><div class="stat-val" id="stat-total">0</div><div class="stat-lbl">days practised</div></div>
     <div class="stat-card"><div class="stat-val" id="stat-songs">0</div><div class="stat-lbl">songs started</div></div>
     <div class="stat-card"><div class="stat-val" id="stat-best">0</div><div class="stat-lbl">best streak</div></div>
   </div>
@@ -378,12 +414,6 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
     <div class="cs-artist" id="cs-artist">Go to the Songs tab</div>
     <div class="prog-track"><div class="prog-fill" id="cs-prog" style="width:0%"></div></div>
     <div class="prog-pct" id="cs-pct">0% complete</div>
-  </div>
-  <div class="section">
-    <button class="amber-btn" onclick="startSession()">
-      <svg width="18" height="18" viewBox="0 0 24 24" stroke="#0e0e0e" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-      Log today's session
-    </button>
   </div>
   <div class="section">
     <div class="section-label">Tip of the day</div>
@@ -484,6 +514,10 @@ html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-
     </div>
   </div>
   <div id="cv-barre" style="display:none;padding:0 16px">
+    <div style="display:flex;align-items:center;gap:12px;padding:4px 0 16px">
+      <div style="flex:1;font-size:15px;color:var(--text2);line-height:1.5" id="barre-intro"></div>
+      <button class="ghost-btn" style="flex-shrink:0" id="barre-toggle" onclick="toggleAllBarres()"></button>
+    </div>
     <div class="barre-section">
       <div class="section-label">Low E string root — E shape</div>
       <div class="chord-grid" id="e-root-grid"></div>
@@ -1238,18 +1272,18 @@ function renderHome(){
   const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   const today=new Date();
   document.getElementById('home-date').textContent=today.toLocaleDateString('en-NZ',{weekday:'long',day:'numeric',month:'long'});
-  document.getElementById('streak-num').textContent=state.streak;
-  document.getElementById('stat-mins').textContent=state.todayMins;
-  document.getElementById('stat-total').textContent=state.totalSessions;
+  document.getElementById('streak-num').textContent=logStreaks().now;
+  document.getElementById('stat-mins').textContent=logMins(isoDate(today));
+  document.getElementById('stat-total').textContent=Object.keys(practiceLog).length;
   document.getElementById('stat-songs').textContent=state.songsStarted;
-  document.getElementById('stat-best').textContent=state.bestStreak;
-  const dow=today.getDay();
+  document.getElementById('stat-best').textContent=Math.max(state.bestStreak,logStreaks().best);
+  // Monday to Sunday, matching the weekly total in the practice log
+  const monday=weekStart(today), todayIso=isoDate(today);
   let html='';
   for(let i=0;i<7;i++){
-    const di=(dow-6+i+7)%7;
-    const isTod=i===6;
-    const done=state.week[i]||false;
-    html+=`<div class="day-dot"><div class="dot ${done?'done':isTod?'today':''}">${done?'✓':days[di][0]}</div><div class="day-name">${days[di]}</div></div>`;
+    const d=addDays(monday,i), iso=isoDate(d);
+    const isTod=iso===todayIso, done=logMins(iso)>0, name=days[d.getDay()];
+    html+=`<div class="day-dot"><div class="dot ${done?'done':isTod?'today':''}">${done?'✓':name[0]}</div><div class="day-name">${name}</div></div>`;
   }
   document.getElementById('week-dots').innerHTML=html;
   const s=SONGS[state.currentSong];
@@ -1259,18 +1293,110 @@ function renderHome(){
   document.getElementById('cs-prog').style.width=prog+'%';
   document.getElementById('cs-pct').textContent=prog+'% complete';
   document.getElementById('daily-tip').textContent=TIPS[today.getDate()%TIPS.length];
+  renderLog();
 }
 
-function startSession(){
-  state.todayMins=Math.max(state.todayMins,30);
-  state.totalSessions++;
-  state.week[6]=true;
-  if(!state._sessionToday){state.streak++;state._sessionToday=true;}
-  state.bestStreak=Math.max(state.bestStreak,state.streak);
-  save();
-  renderHome();
-  renderPlan();
+// ── PRACTICE LOG ───────────────────────────────────────────
+// Minutes per day, keyed by local date: {'2026-12-27':{g:80,t:40}}. Saving adds to the day;
+// tapping a day in the list opens it for editing, and then saving replaces its minutes.
+let practiceLog={}, logEditing=null, logDatePicked=false, logShowAll=false;
+function loadLog(){try{const s=localStorage.getItem('fretflow_log');if(s)practiceLog=JSON.parse(s)||{};}catch(e){}}
+function storeLog(){try{localStorage.setItem('fretflow_log',JSON.stringify(practiceLog));return true;}catch(e){return false;}}
+function isoDate(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function fromIso(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d);}
+function addDays(d,n){return new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);}
+function weekStart(d){return addDays(d,-((d.getDay()+6)%7));}
+function logMins(iso){const e=practiceLog[iso];return e?e.g+e.t:0;}
+function fmtMins(m){return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'');}
+function fmtLogDate(iso){const d=fromIso(iso);return d.getDate()+' '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getFullYear();}
+function weekTotals(start){
+  let g=0,t=0;
+  for(let i=0;i<7;i++){const e=practiceLog[isoDate(addDays(start,i))];if(e){g+=e.g;t+=e.t;}}
+  return {g,t,all:g+t};
 }
+function logStreaks(){
+  let best=0,run=0,prev=null;
+  Object.keys(practiceLog).sort().forEach(k=>{
+    run=prev&&isoDate(addDays(fromIso(prev),1))===k?run+1:1;
+    best=Math.max(best,run);prev=k;
+  });
+  // the streak is still alive if the last practice day was yesterday
+  const today=new Date();
+  const alive=prev&&prev>=isoDate(addDays(today,-1));
+  return {now:alive?run:0,best};
+}
+function logMessage(txt,err){
+  const el=document.getElementById('log-msg');
+  el.textContent=txt;el.classList.toggle('err',!!err);
+}
+function renderLog(){
+  const today=new Date(), todayIso=isoDate(today), dateEl=document.getElementById('log-date');
+  dateEl.max=todayIso;
+  if(!logDatePicked&&!logEditing) dateEl.value=todayIso;
+  const wk=weekTotals(weekStart(today)), last=weekTotals(addDays(weekStart(today),-7));
+  document.getElementById('log-week').textContent=fmtMins(wk.all);
+  document.getElementById('log-week-sub').textContent=(wk.all?`Guitar ${wk.g}, Theory ${wk.t} · `:'')+`Last week: ${fmtMins(last.all)}`;
+  document.getElementById('log-title').textContent=logEditing?'Editing '+fmtLogDate(logEditing):'Practice log';
+  document.getElementById('log-save').textContent=logEditing?'Save changes':'Save';
+  document.getElementById('log-edit-btns').style.display=logEditing?'flex':'none';
+  dateEl.disabled=!!logEditing;
+  const keys=Object.keys(practiceLog).sort().reverse();
+  const shown=logShowAll?keys:keys.slice(0,7);
+  document.getElementById('log-list').innerHTML=shown.map(k=>`
+    <button class="log-row" onclick="editLogDay('${k}')"><span><b>${fmtLogDate(k)}: ${logMins(k)} min</b><small>Guitar ${practiceLog[k].g}, Theory ${practiceLog[k].t}</small></span><em>Edit</em></button>`).join('')
+    +(keys.length>7?`<button class="ghost-btn" style="width:100%;margin-top:6px" onclick="logShowAll=!logShowAll;renderLog()">${logShowAll?'Show recent days only':'Show all '+keys.length+' days'}</button>`:'');
+}
+function readLogMins(id){
+  const el=document.getElementById(id);
+  if(el.validity.badInput) return NaN;
+  const v=el.value.trim();
+  if(v==='') return 0;
+  const n=Number(v);
+  return Number.isInteger(n)&&n>=0?n:NaN;
+}
+function clearLogForm(){
+  document.getElementById('log-guitar').value='';
+  document.getElementById('log-theory').value='';
+  logEditing=null;logDatePicked=false;
+}
+function saveLog(){
+  const date=logEditing||document.getElementById('log-date').value;
+  const g=readLogMins('log-guitar'), t=readLogMins('log-theory');
+  if(!/^\d{4}-\d\d-\d\d$/.test(date)){logMessage('Pick a date first.',true);return;}
+  if(date>isoDate(new Date())){logMessage('That date is in the future. Pick today or earlier.',true);return;}
+  if(isNaN(g)||isNaN(t)){logMessage('Use whole minutes, such as 45.',true);return;}
+  if(g+t===0){logMessage(logEditing?'Enter some minutes, or tap Delete this day.':'Enter your guitar or theory minutes.',true);return;}
+  const old=practiceLog[date], add=!logEditing&&old;
+  const entry=add?{g:old.g+g,t:old.t+t}:{g,t};
+  if(entry.g+entry.t>1440){logMessage('That is more than 24 hours in one day. Check the minutes.',true);return;}
+  practiceLog[date]=entry;
+  if(!storeLog()){
+    if(old)practiceLog[date]=old;else delete practiceLog[date];
+    logMessage('Your browser would not save this. It may be in private mode.',true);return;
+  }
+  clearLogForm();
+  renderHome();
+  logMessage(`${add?'Added':'Saved'}. ${fmtLogDate(date)}: ${logMins(date)} min`);
+}
+function editLogDay(k){
+  logEditing=k;
+  document.getElementById('log-date').value=k;
+  document.getElementById('log-guitar').value=practiceLog[k].g;
+  document.getElementById('log-theory').value=practiceLog[k].t;
+  logMessage('');renderLog();
+  document.getElementById('log-box').scrollIntoView({block:'start'});
+}
+function cancelLogEdit(){clearLogForm();logMessage('');renderLog();}
+function deleteLogDay(){
+  const k=logEditing, old=practiceLog[k];
+  if(!old)return;
+  delete practiceLog[k];
+  if(!storeLog()){practiceLog[k]=old;logMessage('Your browser would not save this change.',true);return;}
+  clearLogForm();renderHome();
+  logMessage(`Deleted ${fmtLogDate(k)}.`);
+}
+// a tab left open overnight moves on to the new day
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)renderHome();});
 
 function renderSongs(filter='all'){
   let list=SONGS;
@@ -1866,11 +1992,15 @@ function renderNoteView(){
 }
 function pickNoteRoot(r){currentNoteRoot=r;localStorage.setItem('fretflow_note_root',r);renderNoteView();}
 
+// Chords whose notes are written with flats, so Bb shows Bb D F rather than A# D F
+const FLAT_CHORDS=new Set(['Bb','Eb','Cm','Fm','Gm','Bbm','Ebm']);
+const SHARP_NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT_NOTES=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 function buildBarreChordData(name, fret, shape){
   // Calculate note at each string given fret offset from open note
   // Standard tuning: str6=E(4), str5=A(9), str4=D(2), str3=G(7), str2=B(11), str1=e(4)
   const openN={6:4,5:9,4:2,3:7,2:11,1:4};
-  const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const NOTES=FLAT_CHORDS.has(name)?FLAT_NOTES:SHARP_NOTES;
   const n=(str,f)=>NOTES[(openN[str]+f)%12];
 
   if(shape==='emaj'){
@@ -1924,43 +2054,33 @@ function buildBarreChordData(name, fret, shape){
   }
 }
 
+// The 15 barre chords that cover most everyday songs, all at fret 7 or below
+const EVERYDAY_BARRES={
+  emaj:['F','G','A'], amaj:['Bb','B','C','D','E'],
+  emin:['F#m','Gm','Am'], amin:['Bm','C#m','Dm','Em'],
+};
+let showAllBarres=false;
+function toggleAllBarres(){showAllBarres=!showAllBarres;renderBarreGrids();}
 function renderBarreGrids(){
-  document.getElementById('e-root-grid').innerHTML=E_ROOT.map(c=>{
-    const data=buildBarreChordData(c.name,c.fret,'emaj');
-    return `<div class="chord-card" onclick="openBarreDetail(${JSON.stringify(data).replace(/"/g,'&quot;')})">
-      ${drawChordSvg(null,null,null,true,'emaj',c.fret)}
+  document.getElementById('barre-intro').textContent=showAllBarres?'Every barre chord up to fret 8.':'Your 15 everyday barre chords. Start with G, C, D and Am.';
+  document.getElementById('barre-toggle').textContent=showAllBarres?'Everyday only':'Show all';
+  [['e-root-grid',E_ROOT,'emaj','E shape'],['a-root-grid',A_ROOT,'amaj','A shape'],
+   ['em-root-grid',E_ROOT,'emin','Em shape'],['am-root-grid',A_ROOT,'amin','Am shape']].forEach(([id,roots,shape,label])=>{
+    const minor=shape.endsWith('min');
+    document.getElementById(id).innerHTML=roots.map(c=>({name:c.name+(minor?'m':''),fret:c.fret}))
+      .filter(c=>showAllBarres||EVERYDAY_BARRES[shape].includes(c.name))
+      .map(c=>{
+        const data=buildBarreChordData(c.name,c.fret,shape);
+        return `<div class="chord-card" onclick="openBarreDetail(${JSON.stringify(data).replace(/"/g,'&quot;')})">
+      ${drawChordSvg(null,null,null,true,shape,c.fret)}
       <div class="chord-name-big">${c.name}</div>
-      <div class="chord-type-sm">E shape · fret ${c.fret}</div>
-    </div>`;
-  }).join('');
-  document.getElementById('a-root-grid').innerHTML=A_ROOT.map(c=>{
-    const data=buildBarreChordData(c.name,c.fret,'amaj');
-    return `<div class="chord-card" onclick="openBarreDetail(${JSON.stringify(data).replace(/"/g,'&quot;')})">
-      ${drawChordSvg(null,null,null,true,'amaj',c.fret)}
-      <div class="chord-name-big">${c.name}</div>
-      <div class="chord-type-sm">A shape · fret ${c.fret}</div>
-    </div>`;
-  }).join('');
-  document.getElementById('em-root-grid').innerHTML=E_ROOT.map(c=>{
-    const data=buildBarreChordData(c.name+'m',c.fret,'emin');
-    return `<div class="chord-card" onclick="openBarreDetail(${JSON.stringify(data).replace(/"/g,'&quot;')})">
-      ${drawChordSvg(null,null,null,true,'emin',c.fret)}
-      <div class="chord-name-big">${c.name}m</div>
-      <div class="chord-type-sm">Em shape · fret ${c.fret}</div>
-    </div>`;
-  }).join('');
-  document.getElementById('am-root-grid').innerHTML=A_ROOT.map(c=>{
-    const data=buildBarreChordData(c.name+'m',c.fret,'amin');
-    return `<div class="chord-card" onclick="openBarreDetail(${JSON.stringify(data).replace(/"/g,'&quot;')})">
-      ${drawChordSvg(null,null,null,true,'amin',c.fret)}
-      <div class="chord-name-big">${c.name}m</div>
-      <div class="chord-type-sm">Am shape · fret ${c.fret}</div>
-    </div>`;
-  }).join('');
+      <div class="chord-type-sm">${label} · fret ${c.fret}</div>
+    </div>`;}).join('');
+  });
 }
 
 function openBarreDetail(data){
-  const NOTES=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+  const NOTES=FLAT_CHORDS.has(data.name)?FLAT_NOTES:SHARP_NOTES;
   const openN={6:4,5:9,4:2,3:7,2:11,1:4};
   const n=(str,f)=>NOTES[(openN[str]+f)%12];
   const isEmaj=data.type.includes('E shape');
@@ -2050,10 +2170,11 @@ function switchChordView(mode,el){
   if(mode==='fretboard') renderFretboard();
 }
 
-function noteAt(s,f){return NOTES[(STR_IDX[s]+f)%12];}
+// The map uses the same names as its buttons (ALL_ROOTS): Bb and Eb, not A# and D#
+function noteAt(s,f){const n=NOTES[(STR_IDX[s]+f)%12];return {'A#':'Bb','D#':'Eb'}[n]||n;}
 
 function renderFretboard(){
-  let html='<tr><td class="fb-str-lbl"></td><td class="fb-open-cell" style="text-align:center;font-size:9px;color:var(--text3);padding-bottom:4px">open</td><td style="width:5px"></td>';
+  let html='<tr><td class="fb-str-lbl"></td><td class="fb-open-cell" style="text-align:center;font-size:11px;color:var(--text3);padding-bottom:4px">open</td><td class="fb-nut-cell"></td>';
   for(let f=1;f<=12;f++) html+=`<td class="fb-fret-lbl">${f}</td>`;
   html+='</tr>';
   for(let s=0;s<6;s++){
@@ -2069,8 +2190,8 @@ function renderFretboard(){
       else if(fbMode==='natural'){cls=nat?'fb-nat':'fb-sharp';show=nat;}
       else if(fbMode==='pentatonic'){cls=penta?'fb-penta':'fb-sharp';show=penta;}
       if(f===0){
-        html+=`<td class="fb-open-cell"><div class="fb-note ${cls}" style="width:30px;height:30px;font-size:13px;visibility:${show?'visible':'hidden'}">${note}</div></td>`;
-        html+=`<td><div class="fb-nut" style="height:38px"></div></td>`;
+        html+=`<td class="fb-open-cell"><div class="fb-note ${cls}" style="visibility:${show?'visible':'hidden'}">${note}</div></td>`;
+        html+=`<td class="fb-nut-cell"><div class="fb-nut"></div></td>`;
       } else {
         html+=`<td class="fb-cell"><div class="fb-note ${cls}" style="visibility:${show?'visible':'hidden'}">${note}</div></td>`;
       }
@@ -2082,7 +2203,7 @@ function renderFretboard(){
 
 function setFbMode(m,el){
   fbMode=m;
-  document.querySelectorAll('.fb-btn').forEach(b=>b.classList.remove('on'));
+  document.querySelectorAll('#cv-fretboard .fb-controls .fb-btn').forEach(b=>b.classList.remove('on'));
   el.classList.add('on');
   renderFretboard();
 }
@@ -2558,13 +2679,6 @@ function toggleModItem(id){
   modProgress[id]=!modProgress[id];
   saveModProgress();
   renderModuleDetail(currentSection);
-  // update home streak
-  const today=new Date().toDateString();
-  const key='mod_practiced_'+today;
-  try{localStorage.setItem(key,'1');}catch(e){}
-  state.week[6]=true;
-  if(!state._sessionToday){state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);state._sessionToday=true;save();}
-  renderHome();
 }
 
 function toggleTheoryCard(id){
@@ -2634,12 +2748,6 @@ function dailyGo(where){
 }
 function toggleDaily(i){
   daily.done[i]=!daily.done[i];saveDaily();
-  if(daily.done.every(Boolean)){
-    state.todayMins=Math.max(state.todayMins,30);
-    if(!state._sessionToday){state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);state.totalSessions++;state._sessionToday=true;}
-    const wd=(new Date().getDay()+6)%7; if(state.week)state.week[wd]=true;
-    save();
-  }
   renderDailyPlan();
 }
 function setDailyShape(n){if(n!==daily.shape){daily.shape=n;daily.shapeSince=todayStr();saveDaily();}renderDailyPlan();}
@@ -2691,7 +2799,7 @@ function renderDailyPlan(){
         <button onclick="dailyGo('${t.go}')" style="flex-shrink:0;padding:6px 12px;border-radius:20px;border:0.5px solid var(--amber);background:var(--amber-dim);color:var(--amber);font-size:13px;cursor:pointer">Open</button>
       </div>`).join('')}
   </div></div>
-  <div style="padding:0 16px;margin-bottom:8px;font-size:13px;color:var(--text3);text-align:center">${doneCount===5?'All done — session logged. Great work.':'Slow and correct beats fast and sloppy. Miss a note? Drop 10 BPM.'}</div>
+  <div style="padding:0 16px;margin-bottom:8px;font-size:13px;color:var(--text3);text-align:center">${doneCount===5?'All done. Great work! Add your minutes to the practice log on Home.':'Slow and correct beats fast and sloppy. Miss a note? Drop 10 BPM.'}</div>
 
   <div style="margin:0 16px 20px;background:${testDue?'var(--amber-dim)':'var(--bg2)'};border:0.5px solid ${testDue?'var(--amber)':'var(--border)'};border-radius:var(--radius);padding:12px 14px">
     <div style="font-size:15px;font-weight:600;color:${testDue?'var(--amber)':'var(--text)'};margin-bottom:4px">Weekly self-test ${testDue?'· due':'· done '+(testDays===0?'today':testDays+' day'+(testDays===1?'':'s')+' ago')}</div>
@@ -2851,47 +2959,6 @@ function addMsg(role,txt){
   area.appendChild(d);
   area.scrollTop=area.scrollHeight;
   return id;
-}
-
-// ── PRACTICE TIMER ─────────────────────────────────────────
-let pTimerInt=null, pTimerSecs=0, pTimerRunning=false;
-
-function togglePTimer(){
-  if(pTimerRunning){
-    clearInterval(pTimerInt); pTimerRunning=false;
-    document.getElementById('ptimer-btn').textContent='▶ Resume';
-    document.getElementById('ptimer-sub').textContent='Paused — tap Resume to continue';
-    document.getElementById('ptimer-display').classList.remove('running');
-    // log the mins to today
-    const mins=Math.floor(pTimerSecs/60);
-    if(mins>0){ state.todayMins=Math.max(state.todayMins,mins); save(); renderHome(); }
-  } else {
-    pTimerRunning=true;
-    document.getElementById('ptimer-btn').textContent='⏸ Pause';
-    document.getElementById('ptimer-sub').textContent='Session in progress…';
-    document.getElementById('ptimer-display').classList.add('running');
-    pTimerInt=setInterval(()=>{ pTimerSecs++; updatePTimerDisplay(); },1000);
-  }
-}
-
-function updatePTimerDisplay(){
-  const m=Math.floor(pTimerSecs/60), s=pTimerSecs%60;
-  document.getElementById('ptimer-display').textContent=m+':'+(s<10?'0':'')+s;
-  if(pTimerSecs>0 && pTimerSecs%60===0){
-    const mins=Math.floor(pTimerSecs/60);
-    document.getElementById('ptimer-sub').textContent=mins+' min — great work, keep going!';
-    state.todayMins=Math.max(state.todayMins,mins);
-    if(mins>=30){ state.week[6]=true; if(!state._sessionToday){state.streak++;state.bestStreak=Math.max(state.bestStreak,state.streak);state._sessionToday=true;} }
-    save();
-  }
-}
-
-function resetPTimer(){
-  clearInterval(pTimerInt); pTimerRunning=false; pTimerSecs=0;
-  document.getElementById('ptimer-display').textContent='0:00';
-  document.getElementById('ptimer-display').classList.remove('running');
-  document.getElementById('ptimer-btn').textContent='▶ Start';
-  document.getElementById('ptimer-sub').textContent='Ready to start';
 }
 
 // ── FRETBOARD GAME ─────────────────────────────────────────
@@ -4009,6 +4076,7 @@ function renderYear(){
 }
 
 load();
+loadLog();
 loadDaily();
 loadYear();
 renderHome();
